@@ -12,7 +12,7 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
       <div class="intro-copy">
         <p class="role">Senior Data Scientist <span>·</span> Copenhagen, DK</p>
         <h1>Huayuan <em>Song</em></h1>
-        <p class="bio">I work on subscriber retention at <a href="https://www.subsets.com/">Subsets</a>. After hours, I forecast Danish wind power and try to keep a storybook fox in the same red jumper.</p>
+        <p class="bio">I work on subscriber retention at <a href="https://www.subsets.com/">Subsets</a>. After hours, I forecast wind power in Denmark and try to keep a storybook fox in the same red jumper from one page to the next.</p>
         <div class="intro-links">
           <a href="#projects" class="watch">Explore projects <Icon name="down" size={18}/></a>
           <a href="/notes/would-you-ship-it/" class="text-link">Try an experiment <Icon name="right" size={18}/></a>
@@ -52,7 +52,7 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
   .role span{color:var(--blue)}
   h1{margin:17px 0 21px;font-size:clamp(66px,6.66vw,110px);line-height:1;letter-spacing:-.076em;font-weight:570;white-space:nowrap}
   h1 em{margin-left:.055em;font-family:var(--serif);font-size:1.13em;line-height:.95;color:var(--blue);font-weight:400;letter-spacing:-.037em}
-  .bio{font-size:clamp(19px,1.52vw,24px);max-width:23em;letter-spacing:-.025em;line-height:1.49;color:#414553}
+  .bio{font-size:clamp(19px,1.52vw,24px);max-width:23em;letter-spacing:-.025em;line-height:1.49;color:#414553;text-wrap:pretty}
   .bio a{color:var(--ink);text-decoration:underline;text-decoration-color:#9c9eac;text-underline-offset:4px}
   .intro-links{margin-top:30px;display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap}
   .intro-links .watch{padding-inline:22px}
