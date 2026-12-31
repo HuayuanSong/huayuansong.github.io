@@ -6,7 +6,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 url = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4397').rstrip('/')
-routes = ["", "notes/", "notes/would-you-ship-it/", "notes/aarhus/", "notes/the-red-jumper/",
+routes = ["", "intro/", "notes/", "notes/would-you-ship-it/", "notes/aarhus/", "notes/the-red-jumper/",
           "notes/forecasting-on-a-cpu/", "notes/wind-forecast/", "notes/missing-tooth/",
           "notes/one-weigh-in/", "notes/eight-extra-syllables/"]
 cases = ['open-current','migration','teeth','storybell','fjord','naermad','findsong','storycut','haikool']
@@ -199,6 +199,7 @@ with sync_playwright() as pw:
             assert page.locator('a.next').get_attribute('href')=='/'+following
         if route == "":
             assert page.evaluate("!performance.getEntriesByType('resource').some(r => r.name.includes('.mp4'))")
+            assert page.locator('a[href="/intro/"], a[href="/media/intro.mp4"]').count()==0
             assert page.locator('#projects button').count()==0
             rows = page.locator('#projects li:visible')
             links = rows.locator('h3 a').evaluate_all("els=>els.map(el=>el.pathname)")
@@ -261,6 +262,19 @@ with sync_playwright() as pw:
                 page.keyboard.press('Escape')
                 assert link.evaluate('el=>document.activeElement===el')
                 page.wait_for_selector('dialog video:not([src])',state='attached',timeout=2000)
+        elif route=="intro/":
+            page.set_viewport_size({"width":390, "height":844})
+            assert page.locator('a[href="/#projects"]').is_visible()
+            player=page.locator('video')
+            assert player.evaluate("v=>v.paused && v.preload==='none' && v.playsInline && v.poster.endsWith('/art/intro.jpg')")
+            assert page.evaluate("!performance.getEntriesByType('resource').some(r=>r.name.endsWith('intro.mp4'))")
+            player.evaluate("v=>v.muted=true")
+            button('Play video, 56 seconds').press('Enter')
+            page.wait_for_function('document.querySelector("video").currentTime > 0')
+            assert player.evaluate('v=>v.controls && !v.error && v.duration===56 && v.videoWidth===1080')
+            player.evaluate("v=>v.pause()")
+            page.locator('summary').click()
+            assert page.locator('.transcript').is_visible()
         elif route=="notes/":
             topics = page.locator('.note-index section').evaluate_all("els=>els.map(el=>'#'+el.id)")
             jumps = page.locator('.note-index nav a').evaluate_all("els=>els.map(el=>el.hash)")

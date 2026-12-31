@@ -3,7 +3,7 @@ import {notes,projects} from './work';
 export type Share={
   route:string;
   title:string;
-  kind:'Portfolio'|'Field notes'|'Field note'|'Case study';
+  kind:'Portfolio'|'Field notes'|'Field note'|'Case study'|'Video';
   area:string;
   summary:string;
   art:string;
@@ -40,6 +40,8 @@ const artFor=(id:string,image:string)=>customArt[id]??'/art/'+image;
 export const shares:Share[]=[
   {route:'/', title:'Huayuan Song', accent:'Song', kind:'Portfolio', area:'Copenhagen, Denmark',
     summary:'Senior Data Scientist', art:'wind-figure', alt:'Huayuan Song, Senior Data Scientist in Copenhagen. A wind farm above a power forecast.'},
+  {route:'/intro/', title:'My work in machine learning', kind:'Video', area:'Huayuan Song',
+    summary:'A 56-second introduction', art:'/art/intro.jpg', alt:'My work in machine learning. A portrait of Huayuan Song, Senior Data Scientist.'},
   {route:'/notes/',title:'Field notes',accent:'notes',kind:'Field notes',area:'Selected writing',
     summary:'How I choose models, test assumptions and handle failures.',art:'collection',alt:'Field notes by Huayuan Song, with a ranking chart, a storybook fox and offshore wind turbines.'},
   ...notes.map(n=>({
