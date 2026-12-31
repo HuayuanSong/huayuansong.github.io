@@ -5,23 +5,18 @@ const models=[["DK1","West Denmark"],["DK2","East Denmark"]] as const;
 const source="https://github.com/HuayuanSong/open-current/tree/44fb4ba/research/forecasting/fresh_wind";
 ---
 <Note slug="wind-forecast">
-  <p>I kept opening Open Current, turning on the previous wind forecast and thinking the old one looked better. Sometimes it was. I wanted to know how often I was comparing the right two lines.</p>
+  <p>At noon I make a forecast for six this evening. At one I make another. At two I try again. If the wind dies down at six, I can get all three wrong in one go.</p>
 
-  <p>Say I’m looking at a forecast for 6 pm. One line was issued that morning. The other used the afternoon weather update. If the second line is closer, what exactly have I learned about the model?</p>
+  <p>In December I had to decide whether to take the old wind forecast off Open Current. I’d been running two versions side by side. The newer one used fresher weather forecasts. For the first six hours I also adjusted it according to how fast wind generation had risen or fallen over the last two 15-minute periods.</p>
 
-  <h2>“Latest” turned out to be slippery</h2>
+  <p>By the time I sat down to compare them, I had 12,000 forecast errors per model in western Denmark alone. How many evenings like that one had I actually seen?</p>
 
-  <p>On one check the metadata available to the job still said the latest ECMWF run had started at midnight. I could already retrieve the 6 am run elsewhere. The timestamp on a weather run tells me when the simulation started. I also need to know when I could actually get the file.</p>
+  <h2>How six o’clock got into the table</h2>
+  <p>Every hour I had a chance to pair up two forecasts. I took the first on-time update and the latest forecast from the old model already available for that start. They had to predict the same 48 hours. If I was missing even one of the 48 readings from Energinet, I left the pair out.</p>
 
-  <p>I started recording the first successful retrieval of a complete run. All six locations, all the variables the fitted model expects, all 48 forecast hours. If I can only get part of it, the site keeps the last forecast and flags the delay.</p>
+  <p>That gave me 250 complete pairs in each region. Multiply by 48 and there are the 12,000 errors per model. Move the start forward one hour, though, and 47 of the hours I’m scoring are still in the window.</p>
 
-  <p>I also tried adding DMI’s regional model. In a short November replay the western forecast got slightly better with a quarter of the refitted branch coming from DMI. In the east, substituting DMI pushed the error from 100.6 to 134.6 MW. I left it out there.</p>
-
-  <p>For the first six hours I used something more immediate. Energinet publishes estimates of power production every five minutes. I compared consecutive 15-minute averages and let the correction fade out as the forecast got further from the last reading. The replay changed several things at once, so I can’t give fresher weather all the credit.</p>
-
-  <h2>Two forecasts, one clock</h2>
-
-  <p>For each reference hour I took the first on-time update and the latest forecast from the old model already available then. Both had to cover the same 48 target hours. I scored them against the same readings. If even one observation was missing, that whole pair sat out.</p>
+  <p>Six o’clock shows up as a six-hour forecast at noon, a five-hour forecast at one and a four-hour forecast at two. Each answers a useful question. All three get marked against the same meter reading.</p>
 
   <figure>
     <span class="fig-name">Mean absolute error, in MW</span>
@@ -43,18 +38,15 @@ const source="https://github.com/HuayuanSong/open-current/tree/44fb4ba/research/
     <figcaption>24 November through 10 December 2026, UTC. A minus sign means the updated forecast had less error. Both regions had 250 complete pairs from 408 planned hourly starts.</figcaption>
   </figure>
 
-  <p>Look at hours 7–24 in the east. The new forecast missed by 114.6 MW on average, up from 107.8. If you’d checked the site around the middle of that window, you’d have had good reason to wonder about the switch.</p>
+  <p>In the west, average error fell by 10.6%. The update did better in every time band. Switch to the east and look at hours 7–24. The new forecast missed by 114.6 MW on average, up from 107.8 MW. If that’s when you checked the forecast, you had a good reason to prefer the old one.</p>
 
-  <p>The western result looks easier to call. Error fell by 10.6% overall, and it fell in every time band. But I’d set a minimum of 327 complete pairs before retiring the old line. I had 250. Multiplying by 48 gives an impressive 12,000 errors, until you notice that they cover just 403 distinct hours of weather.</p>
+  <h2>How much weather did I see?</h2>
+  <p>I counted the timestamps on the observations. Those 12,000 comparisons covered <strong>403 distinct hours</strong> in each region. On average, I’d used each hour nearly 30 times. Even two different hours can belong to the same storm.</p>
 
-  <p>So I kept the update as the default and left the old line available for comparison. The December review was about whether I could retire that line. It didn’t settle the question.</p>
+  <p>Before the trial I’d set a minimum of 327 complete pairs, enough to cover 80% of the planned starts. I got 250. That was a check on how often I could make a fair comparison. Even if I’d hit 327, the overlap would still be there.</p>
 
-  <h2>Why there’s no shaded band</h2>
-
-  <p>I’d aimed for the new ranges to contain the actual output about eight times in ten. In a separate November replay they caught 35.2% of the outcomes in the west and 54.2% in the east. I could have drawn a very tidy band around the forecast. You’d have been outside it more often than inside it in western Denmark.</p>
-
-  <p>That’s why the public wind update has a line and an explanation where the range would have been. I kept the solar and demand forecasts on their existing setup.</p>
-  <p slot="sources">See the <a href={source}>November replay and review criteria</a>, <a href={source.replace('/tree/', '/blob/')+'/range-check.json'}>range check</a> and <a href="https://huayuansong.github.io/open-current/data/wind-model-review.json">13 December report</a>. Data from Energinet, ECMWF and DMI via Open-Meteo.</p>
+  <p>I kept the update as the default and left the old line available. I could get another prediction for six o’clock just by running the model again. To get another six o’clock, I had to wait until tomorrow.</p>
+  <p slot="sources">The <a href={source}>review plan</a> and <a href="https://huayuansong.github.io/open-current/data/wind-model-review.json">13 December report</a> cover both Danish regions. Power readings came from Energinet, weather forecasts from ECMWF and DMI via Open-Meteo. The <a href="/work/open-current/#ranges">prediction ranges</a> had a separate test.</p>
 </Note>
 <script>
   const tabs=document.querySelectorAll<HTMLButtonElement>('[data-region]');

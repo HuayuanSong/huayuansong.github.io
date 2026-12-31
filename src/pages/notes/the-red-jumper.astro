@@ -34,15 +34,15 @@ const pages = [
 
   <p>Why keep going back to the first image? Imagine that on page two the model gives Finn a scarf. If page three uses page two as its reference, that scarf has a chance to become part of the outfit. With one fixed reference, a stray detail has fewer ways to travel through the book.</p>
 
-  <p>There’s a downside. Switch the comparison to page three. The leaf is new, but Finn has practically walked back into his first pose. I’d like the illustrations to agree on the jumper and disagree a bit more on the camera angle.</p>
+  <h2>Look at his front paw</h2>
+  <p>Switch to page three. Finn has found a frosty leaf. He’s also standing almost exactly as he did on the path, right down to the raised paw. On page four he finally puts his nose to the leaf. Now look at his collar.</p>
 
-  <h2>Fitting the book in memory</h2>
-  <p>On my Mac I only keep one stage in memory at a time. Even within the illustration stage, I encode all the prompts first and release the text encoder before loading the part that paints the pictures. That works because I already know the whole story by then.</p>
+  <p>When I gave the model the first picture, I gave it the pose, the framing and the snowy path along with the jumper. I can’t tell from one book which of those details it would have repeated anyway.</p>
 
-  <p>The hosted version is different. On Hugging Face ZeroGPU the app initializes the models up front. Writing, painting and narration each request GPU time separately. Once the book is finished, I put the pictures and the audio in the HTML itself. You can read the story again on a train with no signal.</p>
+  <p>I’d draw each scene twice, once with the whole first page as a reference and once with a crop of Finn’s face and jumper. I’d keep the prompt and seed fixed for each pair and repeat the comparison across several books.</p>
 
-  <p>What I’d try next is a crop of Finn from page one against the full illustration as a reference. I’d keep the prompts and seeds fixed and compare several books. For this one, I’d start by counting how often that paw comes up.</p>
-  <p slot="sources">The illustrations are from <em>The Little Red Fox and the Snowy Lullaby</em>. The <a href="https://github.com/HuayuanSong/storybell/blob/843244e/illustrator.py">illustration loop</a> and <a href="https://github.com/HuayuanSong/storybell/blob/843244e/pipeline.py">memory management</a> are public.</p>
+  <p>For this one I’d have two questions. Can I still pick Finn out on every page? And does he get to put his paw down?</p>
+  <p slot="sources">The four pictures come from <em>The Little Red Fox and the Snowy Lullaby</em>. The <a href="https://github.com/HuayuanSong/storybell/blob/843244e/illustrator.py">illustration code</a> uses the full first page. The crop is an experiment I haven’t run yet.</p>
 </Note>
 <script>
   const pages=document.querySelectorAll<HTMLButtonElement>('[data-page]');

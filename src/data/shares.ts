@@ -32,7 +32,7 @@ const descriptions:Record<string,string>={
 const accents:Record<string,string>={
   'would-you-ship-it':'this model?', 'forecasting-on-a-cpu':'baseline',
   'missing-tooth':'accuracy', 'eight-extra-syllables':'too many', 'one-weigh-in':'the fish?',
-  aarhus:'959 residents?', 'the-red-jumper':'red jumper', 'wind-forecast':'wind forecast',
+  aarhus:'959 residents?', 'the-red-jumper':'red jumper', 'wind-forecast':'weather',
   'open-current':'Current',migration:'Motion',fjord:'Lab'
 };
 const customArt:Record<string,string>={'missing-tooth':'/scan/58.webp','open-current':'terrain',teeth:'/scan/64.webp',storybell:'/art/p3.webp'};

@@ -30,9 +30,9 @@ export const notes = [
   { slug:"aarhus", title:"How did Aarhus gain 959 residents?", area:"Denmark in Motion", minutes:2, image:"map.svg", project:"migration",
     summary:"Follow one route, then change the age group and watch the map of Denmark reorganize itself." },
   { slug:"the-red-jumper", title:"Keeping the fox in the same red jumper", area:"Storybell", minutes:2, image:"p1.webp", project:"storybell",
-    summary:"One prompt, four illustrations and a small decision about which page to show the image model." },
-  { slug:"wind-forecast", title:"Why I kept the old wind forecast", area:"Open Current", minutes:3, image:"ranges.svg", project:"open-current",
-    summary:"An apparently convincing improvement in western Denmark turned out to be a harder call. Here's how I compared the two forecasts." }
+    summary:"I wanted Finn to keep his red jumper from page one. On page three he struck the same pose, too." },
+  { slug:"wind-forecast", title:"12,000 errors, 403 hours of weather", area:"Open Current", minutes:2, image:"ranges.svg", project:"open-current",
+    summary:"The new wind forecast cut error by 10.6% in western Denmark. Was that enough to retire the old one? I counted how often I’d scored the same hour." }
 ];
 export const jobs = [
   ["2026 – now", "Subsets", "Predicting and explaining subscriber retention."],
