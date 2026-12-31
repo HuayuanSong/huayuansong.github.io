@@ -47,6 +47,9 @@ def main():
     dev = metrics("development_metrics.csv")
     test = metrics("holdout_metrics.csv")
     families = selection["families"] + ["blend"]
+    with (lab.parent / "selected_models.csv").open() as source:
+        original = {r["area"] + r["target"]: r["model"] for r in csv.DictReader(source)}
+    assert set(original.values()) <= {"blend", "lightgbm", "ridge"}
     tasks = {}
     for entry in selection["selection"]:
         key = entry["area"] + entry["target"]
@@ -56,6 +59,7 @@ def main():
         assert abs(entry["blend_mae"] - dev[key]["blend"]) < 0.001
         tasks[key] = {
             "selected": chosen,
+            "original": original[key],
             "scores": {name: {"dev": dev[key][name], "test": test[key][name]}
                        for name in families}
         }

@@ -30,50 +30,92 @@ def button(name):
 
 
 def check_decision():
-    tasks = json.loads((Path(__file__).parents[1]/'src/data/decision.json').read_text())['tasks']
+    snapshot = json.loads((Path(__file__).parents[1]/'src/data/decision.json').read_text())
+    tasks = snapshot['tasks']
     selector = page.locator('#decision select')
     results = page.locator('.reveal')
     submit = button('Reveal October')
-    assert selector.input_value() == 'DK2load'
+    single = page.get_by_role('checkbox', name='Single model only')
+    assert selector.input_value() == 'DK2load' and not single.is_checked()
     assert submit.is_disabled() and results.is_hidden()
-    for task, data in tasks.items():
+    assert {k for k,t in tasks.items() if t['original']=='blend'} == {'DK1wind','DK2solar'}
+    checked = 0
+    for constrained in (False, True):
+        single.set_checked(constrained)
+        for task, data in tasks.items():
+            selector.select_option(task)
+            scores = data['scores']
+            excluded = {'blend'} if constrained else set()
+            if constrained and data['original']=='blend':
+                excluded.add('frozen')
+            pool = scores.keys() - excluded
+            dev = sorted(pool, key=lambda n: scores[n]['dev'])
+            test = sorted(pool, key=lambda n: scores[n]['test'])
+            rows = page.locator('.candidate:visible')
+            assert rows.locator('input').evaluate_all('els => els.map(e=>e.value)') == dev
+            assert rows.locator('b').all_text_contents() == [f"{scores[n]['dev']:.2f}" for n in dev]
+            assert page.locator('.candidate input:disabled').count() == len(excluded)
+            costs = []
+            for name in dev:
+                if cost := snapshot['cost'].get(name):
+                    costs.extend([f"{cost['fitSeconds']:.1f} s",f"{cost['warmMs']} ms"])
+                else:
+                    costs.extend(['—' if name=='blend' else 'None', '—'])
+            assert rows.locator('.cost').all_text_contents() == costs
+            for name in dev:
+                assert results.is_hidden() and submit.is_disabled()
+                page.locator(f'input[name=model][value="{name}"]').check()
+                submit.click()
+                assert results.is_visible() and page.locator('#after-pick').is_visible()
+                assert results.locator('.after button').evaluate_all('els=>els.map(e=>e.dataset.family)') == test
+                assert results.locator('.after b').all_text_contents() == [f"{scores[t]['test']:.2f}" for t in test]
+                assert results.locator('.after .chosen').get_attribute('data-family') == name
+                assert results.locator('.after .mine').count() == int(not constrained and name!=data['selected'])
+                assert results.locator('.ranking path').count() == len(dev)
+                assert results.locator('.ranking svg').get_attribute('viewBox') == f'0 0 100 {len(dev)*40}'
+                assert f"{scores[name]['test']:.2f} MW" in results.locator('.verdict').inner_text()
+                feedback = results.locator('.judgment').inner_text()
+                assert feedback and 'undefined' not in feedback and 'NaN' not in feedback
+                assert page.locator('[data-finding]').inner_text()
+                if task == 'DK2load' and name == 'ttm':
+                    assert 'XGBoost' in feedback and '4.72 MW' in feedback
+                    assert 'lowest error' in results.locator('.verdict').inner_text()
+                button('Choose again').click()
+                checked += 1
+    assert checked == 112
+    selector.select_option('DK1wind')
+    single.uncheck()
+    page.locator('[value="frozen"]').check()
+    single.check()
+    assert submit.is_disabled() and page.locator('.candidate input:checked').count()==0
+    single.uncheck()
+    page.locator('[value="blend"]').check()
+    single.check()
+    assert submit.is_disabled()
+    for task, mode in [('DK1wind',True), ('DK2load',True), ('DK2load',False)]:
         selector.select_option(task)
-        scores = data['scores']
-        dev = sorted(scores, key=lambda name: scores[name]['dev'])
-        test = sorted(scores, key=lambda name: scores[name]['test'])
-        assert page.locator('.candidate input').evaluate_all('els => els.map(e=>e.value)') == dev
-        assert page.locator('.candidate b').all_text_contents() == [f"{scores[name]['dev']:.2f}" for name in dev]
-        for name in scores:
-            assert results.is_hidden() and submit.is_disabled()
-            page.locator(f'input[name=model][value="{name}"]').check()
-            submit.click()
-            assert results.is_visible() and page.locator('#after-pick').is_visible()
-            assert results.locator('.after button').evaluate_all('els=>els.map(e=>e.dataset.family)') == test
-            assert results.locator('.after b').all_text_contents() == [f"{scores[t]['test']:.2f}" for t in test]
-            assert results.locator('.after .chosen').get_attribute('data-family') == name
-            assert results.locator('.after .mine,.after .chosen').count() == (1 if name == data['selected'] else 2)
-            assert page.locator('[data-finding]').inner_text() and page.locator('[data-cost]').inner_text()
-            button('Choose again').click()
-    selector.select_option('DK2load')
-    page.locator('[value="ttm"]').press('Space')
-    submit.press('Enter')
-    assert '64.00 MW' in page.locator('.verdict').inner_text() or 'lowest error' in page.locator('.verdict').inner_text()
-    for width in (320,375,390,540,580,581,680,761,820,1024,1440,1920):
-        page.set_viewport_size({'width':width,'height':920})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-        assert results.locator('.ranking').evaluate("""panel=>{
-          const left=panel.querySelector('.before').getBoundingClientRect();
-          const right=panel.querySelector('.after').getBoundingClientRect();
-          const chart=panel.querySelector('svg').getBoundingClientRect();
-          const first=panel.querySelector('.before button').getBoundingClientRect();
-          return left.right<=chart.left && chart.right<=right.left &&
-                 Math.abs(chart.height-10*first.height)<1;
-        }"""), width
-    results.locator('.after button').last.click()
-    assert results.locator('button[aria-pressed=true]').count() == 2
-    button('Try another forecast').click()
-    assert selector.input_value() == 'DK1wind' and results.is_hidden() and submit.is_disabled()
-    print('Checked 60 forecast decisions', flush=True)
+        single.set_checked(mode)
+        page.locator('[value="ttm"]').press('Space')
+        single.set_checked(not mode)
+        single.set_checked(mode)
+        assert page.locator('[value="ttm"]').is_checked()
+        submit.press('Enter')
+        for width in (320,375,390,540,580,581,680,761,820,1024,1440,1920):
+            page.set_viewport_size({'width':width,'height':920})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            assert results.locator('.ranking').evaluate("""panel=>{
+              const left=panel.querySelector('.before').getBoundingClientRect();
+              const right=panel.querySelector('.after').getBoundingClientRect();
+              const chart=panel.querySelector('svg').getBoundingClientRect();
+              const first=panel.querySelector('.before button').getBoundingClientRect();
+              return left.right<=chart.left && chart.right<=right.left &&
+                   Math.abs(chart.height-panel.querySelectorAll('path').length*first.height)<1;
+            }"""), width
+        results.locator('.after button').last.click()
+        assert results.locator('button[aria-pressed=true]').count() == 2
+        button('Try another forecast').click()
+        assert single.is_checked()==mode and results.is_hidden() and submit.is_disabled()
+    print(f'Checked {checked} forecast decisions', flush=True)
 
 
 def check_preview(route):

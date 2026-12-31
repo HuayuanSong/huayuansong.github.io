@@ -1,10 +1,8 @@
 ---
 import Note from '../../layouts/Note.astro';
 import Decision from '../../components/labs/Decision.astro';
-import snapshot from '../../data/decision.json';
-import {names} from '../../data/decision';
 import timings from '../../data/workers.json';
-const measured=Object.keys(snapshot.cost) as (keyof typeof snapshot.cost)[];
+const workers=[['Tree models','trees'],['Neural models','neural'],['TinyTimeMixer','ttm']] as const;
 const source='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/forecasting/v2/';
 ---
 <Note slug="would-you-ship-it">
@@ -12,38 +10,38 @@ const source='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/
   <p>At 08:47 UTC on 27 October 2026, I saved my picks for Open Current’s Danish power forecasts. By 08:50 I had the test scores. Here’s what I knew before I ran that last command.</p>
   <Decision/>
   <div id="after-pick" class="prose" hidden>
-    <h2>What changed in October?</h2>
+    <h2>What changed across all ten candidates?</h2>
     <p data-finding></p>
     <p>I picked the ensemble for all six forecasts. It had the lowest error in October on four. XGBoost beat it on western solar, and TinyTimeMixer beat it on eastern demand. I shipped the choices I’d saved at 08:47.</p>
     <p>It would have taken me a couple of minutes to swap in the two winners. Then I’d have needed another month to find out whether that was a good idea.</p>
 
     <h2>The part I had to run twice an hour</h2>
-    <p data-cost></p>
-    <p>I could leave my Mac training while I made dinner. The part that had to keep working while my laptop was closed was the forecast job on GitHub Actions.</p>
+    <p>The final Chronos fit took almost seven minutes. I could live with that. It ran once on my Mac. I was much more interested in how long the saved model would take to run on GitHub Actions, 48 times a day.</p>
+    <p>With the weights already in memory, the adapted Chronos model took 356 milliseconds to forecast all six series. So why did the neural worker take nearly nine seconds?</p>
     <figure>
-      <strong class="fig-name">Fitting a model and running it</strong>
+      <strong class="fig-name">What the three workers actually took</strong>
       <table>
-        <thead><tr><th>Model</th><th>Final fit</th><th>Warm forecast</th></tr></thead>
+        <thead><tr><th>Worker</th><th>Median</th><th>95th percentile</th></tr></thead>
         <tbody>
-          {measured.sort((a,b)=>snapshot.cost[a].warmMs-snapshot.cost[b].warmMs).map(name=><tr data-timing={name}>
-            <td>{names[name]}</td><td>{snapshot.cost[name].fitSeconds.toFixed(1)} s</td><td>{snapshot.cost[name].warmMs} ms</td>
+          {workers.map(([label,key])=><tr>
+            <td>{label}</td><td>{timings.workers[key].median.toFixed(2)} s</td><td>{timings.workers[key].p95.toFixed(2)} s</td>
           </tr>)}
         </tbody>
       </table>
-      <figcaption>Four CPU threads on my Mac, all six series. Warm timings start with the model in memory. Some training jobs overlapped. I only have comparable measurements for these seven candidates.</figcaption>
+      <figcaption>Measured later, across {timings.count} saved forecasts from 26 November to 31 December 2026. Worker timings exclude the queue, data collection and publication. They don’t tell us how long a single model would have taken in production.</figcaption>
     </figure>
-    <p>The adapted Chronos model could do a warm pass in 356 milliseconds. Later I checked the logs from {timings.count} saved forecasts. The neural worker took a median of {timings.workers.neural.median} seconds. That process also loaded models, ran the other neural forecasts and wrote the results. Those were the seconds I had to budget for.</p>
+    <p>Each run had to load the libraries and weights, run the models and save the predictions. Chronos shared its worker with other neural forecasts. TinyTimeMixer had a separate Python environment because its dependencies didn’t match. Keeping that second environment working was a cost I couldn’t read off the timing table.</p>
 
     <h2>What you had to go on</h2>
+    <p>The advice next to your pick only uses the June–September errors and my Mac timings. If another model made smaller errors and took no longer to fit or run, I’d try it first. Where a timing was missing, I left it out of that comparison.</p>
     <p>I trained through May to predict June and July, then through July to predict August and September. Each test started at noon UTC with the weather forecast from midnight. I dropped training windows whose 48-hour outcomes crossed the cutoff.</p>
     <p>I used those summer forecasts twice. First to tune the models, then to fit the ensemble weights. That gave the ensemble a flattering score. October was the first fresh test of the whole decision.</p>
     <p>Only 13 dates in each region had every input and all 48 outcomes. Two consecutive forecasts share a day of observations. If you picked differently, I’d want to see how we both did over winter before declaring a winner.</p>
     <p><a href="#decision">Back to the comparison</a> or <a href="/work/open-current/#weights">look inside the ensemble</a> and see which models got a say in the second day.</p>
   </div>
-  <p slot="sources">The October 2026 experiment is archived. See the <a href={source+'PROTOCOL.md'}>evaluation plan</a>, <a href={source+'development_metrics.csv'}>development scores</a>, <a href={source+'final_selection.json'}>saved choices</a>, <a href={source+'evaluation_audit.json'}>evaluation timestamp</a> and <a href={source+'holdout_metrics.csv'}>October results</a>.</p>
+  <p slot="sources">The October 2026 experiment is archived. See the <a href={source+'PROTOCOL.md'}>evaluation plan</a>, <a href={source+'development_metrics.csv'}>development scores</a>, <a href={source+'final_selection.json'}>saved choices</a>, <a href={source+'evaluation_audit.json'}>evaluation timestamp</a>, <a href={source+'holdout_metrics.csv'}>October results</a>, <a href={source+'RESULTS.md'}>CPU measurements</a> and <a href={new URL('../selected_models.csv',source)}>original models</a>.</p>
 </Note>
 <style>
   em{color:var(--blue);font:italic 400 1.07em/1 var(--serif);letter-spacing:-.03em;white-space:nowrap}
-  tr.picked{color:#1b40c4;font-weight:650}
   @media(max-width:480px){table{font-size:13px!important}}
 </style>

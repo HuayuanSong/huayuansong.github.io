@@ -4,6 +4,7 @@
   "tasks": {
     "DK1wind": {
       "selected": "blend",
+      "original": "blend",
       "scores": {
         "frozen": {
           "dev": 440.5368957519531,
@@ -49,6 +50,7 @@
     },
     "DK1solar": {
       "selected": "blend",
+      "original": "lightgbm",
       "scores": {
         "frozen": {
           "dev": 128.86512756347656,
@@ -94,6 +96,7 @@
     },
     "DK1load": {
       "selected": "blend",
+      "original": "ridge",
       "scores": {
         "frozen": {
           "dev": 209.81239318847656,
@@ -139,6 +142,7 @@
     },
     "DK2wind": {
       "selected": "blend",
+      "original": "lightgbm",
       "scores": {
         "frozen": {
           "dev": 139.4844512939453,
@@ -184,6 +188,7 @@
     },
     "DK2solar": {
       "selected": "blend",
+      "original": "blend",
       "scores": {
         "frozen": {
           "dev": 45.65182113647461,
@@ -229,6 +234,7 @@
     },
     "DK2load": {
       "selected": "blend",
+      "original": "ridge",
       "scores": {
         "frozen": {
           "dev": 72.31259155273438,

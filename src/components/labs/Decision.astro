@@ -1,6 +1,6 @@
 ---
 import Icon from '../Icon.astro';
-import {names,scenarios,rank} from '../../data/decision';
+import {labelFor,scenarios,rank,timing} from '../../data/decision';
 import snapshot from '../../data/decision.json';
 const models=rank('DK2load','dev');
 ---
@@ -12,23 +12,36 @@ const models=rank('DK2load','dev');
     </select>
   </div>
   <form autocomplete="off">
-    <p class="instruction" id="instructions">Your job runs every half hour on a CPU and forecasts 48 hours ahead. Compare the validation scores below. Lower mean absolute error is better.</p>
-    <div class="head"><span>Model</span><span>Jun–Sep</span><span>MAE (MW)</span></div>
+    <p class="instruction" id="instructions">Forecast the next 48 hours on a CPU. You’ll fit the model offline and run it every half hour. Lower mean absolute error (MAE) is better.</p>
+    <div class="mode">
+      <label><input id="single" type="checkbox" aria-describedby="scope"/>Single model only</label>
+      <span id="scope" aria-live="polite">10 candidates · Blends allowed</span>
+    </div>
+    <div class="head" aria-hidden="true">
+      <span>Model</span><span class="period">Jun–Sep</span><span>MAE (MW)</span><span>Fit</span><span>Warm run</span>
+    </div>
     <div class="candidates" role="radiogroup" aria-labelledby="step" aria-describedby="instructions">
       {models.map(m=><label class="candidate">
         <input type="radio" name="model" value={m} required/>
-        <span>{names[m]}</span>
+        <span class="name">{labelFor('DK2load',m)}</span>
         <span class="meter" aria-hidden="true"><i></i></span>
         <b>{snapshot.tasks.DK2load.scores[m].dev.toFixed(2)}</b>
+        <span class="cost">{timing(m).fit}</span>
+        <span class="cost">{timing(m).warm}</span>
       </label>)}
     </div>
-    <p class="caveat prior">I used these same June–September forecasts to fit the ensemble weights. That gives the ensemble an advantage here.</p>
+    <p class="caveat prior">Errors cover June–September. I timed all six series together on four Mac CPU threads. A warm run starts with the model loaded. A dash means no comparable timing.</p>
+    <p class="caveat rule" id="rule">The ensemble runs three workers in two Python environments. I fitted its weights on these same forecasts, which gives it an advantage here.</p>
     <div class="pick">
       <p class="hint" aria-live="polite">Select a model to see how it works.</p>
       <button class="watch" type="submit" disabled>Reveal October <Icon name="right" size={18}/></button>
     </div>
   </form>
   <section class="reveal" aria-label="October results" hidden>
+    <div class="judgment">
+      <strong></strong>
+      <p></p>
+    </div>
     <p class="verdict" aria-live="polite"></p>
     <div class="rank-head"><span>Jun–Sep · MW</span><span>October · MW</span></div>
     <div class="ranking">
@@ -52,15 +65,26 @@ const models=rank('DK2load','dev');
 </script>
 <style>
   #decision{margin:34px auto 42px;background:#edf1fa;border:1px solid #dfe4f1;border-radius:14px;padding:27px 34px 25px;font-size:17px;line-height:1.45;letter-spacing:-.014em;scroll-margin-top:12px}
-  .topline,.pick,.rank-head,.again,.again button,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .topline,.pick,.rank-head,.again,.again button,.mode{display:flex;align-items:center;justify-content:space-between;gap:12px}
   #step{font-size:clamp(23px,2.1vw,30px);margin:0;outline:none;letter-spacing:-.048em}
   select{font:550 16px 'DM Sans Variable',sans-serif;color:var(--ink);background:#fafbff;border:1px solid #bdc9df;border-radius:7px;min-height:43px;padding:6px 12px;cursor:pointer}
-  .instruction,.verdict{margin:14px 0 20px;max-width:620px}
+  .instruction,.verdict{margin:14px 0 20px;max-width:680px}
+  .mode{margin:-5px 0 16px;flex-wrap:wrap;gap:4px 12px}
+  .mode label{display:flex;align-items:center;gap:9px;min-height:42px;font-weight:600;cursor:pointer;font-size:16px}
+  .mode input{width:19px;height:19px}
+  #scope{font-size:14px;color:#4b5977}
+  .judgment{margin:21px 0 16px;padding:1px 0 1px 16px;border-left:3px solid var(--blue);font-size:17px}
+  .judgment strong{display:block;color:#193eae;letter-spacing:-.02em;margin-bottom:4px}
+  .judgment p{max-width:70ch}
   .verdict{max-width:none;line-height:1.48;font-size:19px;letter-spacing:-.025em}
   .head,.rank-head{font-size:14px;color:#4b5977;padding:0 12px 9px}
-  .head span:nth-child(2){margin-left:auto;margin-right:10px}
-  .candidate{display:grid;grid-template-columns:20px minmax(172px,.76fr) 1fr 54px;align-items:center;gap:12px;cursor:pointer;min-height:43px;padding:5px 12px;border-top:1px solid #cfd7e6;font-weight:510}
-  .candidate b{font-variant-numeric:tabular-nums;font-weight:560;text-align:right}
+  .candidate:not([hidden]),.head{display:grid;grid-template-columns:19px minmax(179px,1fr) minmax(35px,.85fr) 83px 82px 85px;align-items:center;gap:12px}
+  .head span:first-child{grid-column:1/3}
+  .head span:nth-child(n+3),.cost,.candidate b{text-align:right}
+  .candidate{cursor:pointer;min-height:45px;padding:5px 12px;border-top:1px solid #cfd7e6;font-weight:510;font-variant-numeric:tabular-nums}
+  .candidate b{font-weight:600}
+  .cost{font-size:16px;color:#40506c;white-space:nowrap;font-weight:460}
+  .candidate:has(:checked) .cost{color:inherit}
   input{width:17px;height:17px;margin:0;accent-color:var(--blue)}
   .meter{height:6px;background:#dce4f6;border-radius:5px}
   .meter i{height:100%;display:block;background:#91aaf0;border-radius:5px}
@@ -72,7 +96,8 @@ const models=rank('DK2load','dev');
   .watch:disabled{background:#586681;cursor:default}
   .watch:hover{color:white}
   .caveat{color:#4d5871;line-height:1.46;font-size:15px;margin-top:18px}
-  .prior{margin:0 0 16px;padding:13px 10px 0;border-top:1px solid #cfd7e6}
+  .prior{margin:0;padding:13px 0 0;border-top:1px solid #cfd7e6}
+  .rule{margin:8px 0 16px}
   .rank-head{padding-inline:0;border-bottom:1px solid #c9d2e6}
   .ranking{position:relative;display:grid;grid-template-columns:31% 1fr 31%;align-items:stretch;gap:8px;margin:5px 0}
   .after{grid-column:3}
@@ -101,19 +126,22 @@ const models=rank('DK2load','dev');
   }
   @media(max-width:770px){
     #decision{padding:21px 17px;margin-inline:-9px;font-size:16px}
-    .candidate{gap:9px;padding-inline:5px;font-size:15px}
+    .candidate:not([hidden]),.head{grid-template-columns:17px minmax(165px,1fr) minmax(0,.6fr) 66px 62px 68px;gap:8px}
+    .candidate{padding-inline:5px;font-size:15px}.cost{font-size:14px}
     .head{padding-inline:5px;font-size:13px}
     .ranking{grid-template-columns:34% 1fr 34%;gap:5px}
     .ranking :global(button){font-size:14px}
     .pick{gap:14px}.hint{font-size:15px}
   }
-  @media(max-width:580px){
+  @media(max-width:650px){
     .topline,.pick{align-items:stretch;flex-direction:column;gap:12px}
     .instruction{margin:12px 0 15px}
-    .head{gap:6px}.head span:nth-child(2){margin:0 0 0 auto}
-    .candidate{grid-template-columns:17px minmax(0,auto) 1fr 50px;min-height:44px;gap:7px;font-size:14px}
-    .candidate>span:nth-child(2){width:145px}
-    .meter{height:5px}
+    .candidate:not([hidden]),.head{grid-template-columns:16px minmax(0,1fr) 72px 60px 66px;gap:6px;padding-inline:0}
+    .candidate{font-size:15px;min-height:46px}
+    .meter,.period{display:none}
+    .judgment{font-size:16px;padding-left:13px}
+  }
+  @media(max-width:580px){
     .watch{justify-content:center;width:100%}.hint{min-height:0}
     .caveat{font-size:14px;margin-top:14px}.prior{margin-top:0;padding-inline:0}
     .ranking{grid-template-columns:32% auto 32%}
@@ -125,5 +153,17 @@ const models=rank('DK2load','dev');
     .rank-head{font-size:13px}
     .inspect{font-size:15px}
   }
-  @media(max-width:360px){.meter{visibility:hidden}.candidate>span:nth-child(2){width:auto}.candidate{grid-template-columns:17px 1fr 0 46px;gap:4px}.ranking :global(button),.ranking .after :global(button){font-size:12px;height:55px}}
+  @media(max-width:460px){
+    .mode{display:block;margin:0 0 18px}.mode label{min-height:36px}
+    .candidate:not([hidden]),.head{grid-template-columns:16px minmax(0,1fr) 52px 51px 54px;gap:5px}
+    .candidate{font-size:14px;min-height:49px;line-height:1.22}.cost{font-size:13px}
+    .head{font-size:12px;line-height:1.16;align-items:end}.head span:nth-child(3){max-width:43px;justify-self:end}
+    .head span:last-child{max-width:38px;justify-self:end}
+  }
+  @media(max-width:360px){
+    #decision{padding-inline:11px}
+    .candidate:not([hidden]),.head{grid-template-columns:15px minmax(0,1fr) 46px 45px 47px;gap:4px}
+    .candidate,.cost{font-size:12.5px}
+    .candidate input{width:15px;height:15px}
+    .ranking :global(button),.ranking .after :global(button){font-size:12px;height:55px}}
 </style>

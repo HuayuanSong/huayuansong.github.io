@@ -28,7 +28,7 @@ BROWSER_CHANNEL=chrome python3 scripts/smoke.py http://127.0.0.1:4321
 
 ## The forecasting exercise and link previews
 
-- `/notes/would-you-ship-it/` replays the October 2026 decision. Ten candidates cover six forecasting tasks. Each pick stays in the browser. The main article compares the saved choice, the reader’s pick and October’s lowest error.
+- `/notes/would-you-ship-it/` replays the October 2026 decision. Ten candidates cover six forecasting tasks. Single-model mode excludes the ensemble and any original model that was itself a blend. The advice uses development errors and recorded CPU timings. October is scored separately. Each pick stays in the browser.
 - `python3 scripts/decision.py` extracts the published development scores, October test scores and CPU measurements from a sibling Open Current checkout at `44fb4ba`. It checks the original saved selection against the evaluation log. The build reads the resulting snapshot from `src/data/decision.json`.
 - Social images live in `public/share/`. Run `BROWSER_CHANNEL=chrome python3 scripts/social.py http://127.0.0.1:4321` against the Astro development server to regenerate them. The generator uses Python Playwright, the site’s fonts, original illustrations and project art.
 - Visit `/share-previews/` on that local server to review the images. The gallery and rendering page are development routes only. The static build includes the 1200 × 630 JPEGs and page-specific Open Graph metadata.
