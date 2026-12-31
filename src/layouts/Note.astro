@@ -19,6 +19,7 @@ const project=projects.find(p=>p.id===note.project)!;
     <aside class="resources">
       <h2>Try {project.title}</h2>
       <div class="more">
+        <a href={'/work/'+project.id+'/'}>Case study <Icon name="right"/></a>
         <a href={project.app}>Open project <Icon name="external"/></a>
         <a href={'/media/'+project.id+'.mp4'} data-film={project.title}>Watch demo <Icon name="play" size={16}/></a>
         <a href={github+'/'+project.repo}>Code <Icon name="github"/></a>

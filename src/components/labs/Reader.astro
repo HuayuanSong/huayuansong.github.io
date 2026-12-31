@@ -1,0 +1,71 @@
+---
+import lines from '../../data/book.json';
+import Icon from '../Icon.astro';
+---
+<div class="narration">
+  <button type="button"><Icon name="play" size={16}/><span>Read aloud</span></button>
+  <div aria-live="polite">
+    {lines.map((text,i)=><p hidden={i!==0}>{text}</p>)}
+  </div>
+  <audio preload="none"></audio>
+  <small role="status"></small>
+</div>
+<script>
+  const reader=document.querySelector('.narration')!;
+  const audio=reader.querySelector('audio')!;
+  const play=reader.querySelector('button')!;
+  const label=play.querySelector('span')!;
+  const notice=reader.querySelector('small')!;
+  const pages=Array.from(document.querySelectorAll<HTMLButtonElement>('.pages button'));
+  const lines=reader.querySelectorAll('p');
+  let current=0;
+  function show(i:number) {
+    if(i===current)return;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    label.textContent='Read aloud';
+    play.classList.remove('speaking');
+    notice.textContent='';
+    current=i;
+    lines.forEach((p,j)=>p.hidden=j!==current);
+  }
+  async function speak(){
+    if(!audio.hasAttribute('src'))audio.src='/book/p'+(current+1)+'.mp3';
+    notice.textContent='';
+    try {await audio.play()}
+    catch(e){
+      if(e instanceof DOMException && e.name==='AbortError')return;
+      notice.textContent='Audio paused. Press Read aloud to try this page again.';
+    }
+  }
+  pages.forEach((page,i)=>page.addEventListener('click',()=>show(i)));
+  play.onclick=()=>{
+    if(!audio.paused){audio.pause();return}
+    if(audio.ended&&current===pages.length-1)pages[0].click();
+    speak();
+  };
+  audio.onplay=()=>{label.textContent='Pause';play.classList.add('speaking')};
+  audio.onpause=()=>{
+    label.textContent=audio.ended&&current===pages.length-1?'Read again':audio.currentTime>0&&!audio.ended?'Resume':'Read aloud';
+    play.classList.remove('speaking');
+  };
+  audio.onended=()=>{
+    if(current===pages.length-1)return;
+    pages[current+1].click();
+    speak();
+  };
+  document.querySelectorAll('[data-film]').forEach(a=>a.addEventListener('click',()=>audio.pause()));
+  window.addEventListener('pagehide',()=>audio.pause());
+</script>
+<style>
+  .narration{border-top:1px solid var(--rule);padding:16px 0 0;margin-top:8px;display:grid;grid-template-columns:125px 1fr;gap:8px 18px;align-items:start}
+  button{font-size:15px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:26px;background:#e4e9ff;color:#203eaf;min-height:44px;font-weight:600;white-space:nowrap}
+  button.speaking :global(svg){display:none}
+  button.speaking:before{content:'';width:5px;height:12px;border-inline:3px solid currentColor}
+  p{font-size:17px;line-height:1.48;letter-spacing:-.012em}
+  .narration div{min-height:7.6em}
+  small{grid-column:1/-1;color:var(--muted)}
+  small:empty{display:none}
+  @media(max-width:599px){.narration{grid-template-columns:1fr;gap:10px;padding-top:12px}.narration div{min-height:6.5em}button{width:125px}p{font-size:16px}}
+</style>

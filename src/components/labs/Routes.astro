@@ -1,0 +1,43 @@
+---
+import moves from '../../data/moves.json';
+const {areas,origin,city,age}=moves;
+const start=areas[origin];
+const width=(i:number,j:number)=>Math.sqrt(age[j].links[i])*.21;
+const paths=areas.map(({x,y},i)=>{
+ const dx=x-start.x,dy=y-start.y;
+ return {i,x,y,d:'M'+start.x+','+start.y+'q'+(dx*.5+dy*.27).toFixed(1)+' '+(dy*.5-dx*.27).toFixed(1)+' '+dx.toFixed(1)+' '+dy.toFixed(1)};
+}).filter(p=>p.i!==origin).sort((a,b)=>age[0].links[a.i]-age[0].links[b.i]);
+---
+<div class="routes">
+  <svg viewBox="32 28 850 665" role="img" aria-label="Domestic moves to and from Aarhus. Wider arcs show more moves in both directions combined.">
+    {areas.map((a,i)=><path d={a.path.replace(/\d+\.\d+/g,n=>String(Math.round(+n)))} fill={i===origin?'#ba3c13':'#ffe0b9'} stroke="#cb845d" stroke-width="1.25"/>)}
+    {paths.map(({d,i})=><path d={d} data-edge={age.map((_,j)=>width(i,j).toFixed(2)).join(',')} stroke={i===city?'#b9320c':'#b04927'} opacity={i===city?1:.64} fill="none" stroke-width={width(i,0)}><title>{areas[i].name}</title></path>)}
+    {paths.map(({x,y})=><circle cx={x} cy={y} r="2.8" fill="#82240d"/>)}
+    {[start,areas[city]].map(a=><circle cx={a.x} cy={a.y} r="9" stroke="#fff4dd" stroke-width="4" fill="#932202"/>)}
+  </svg>
+  <div class="totals"><span>Aarhus ↔ Copenhagen</span><strong aria-live="polite">3,613</strong>moves in 2025
+    <div role="group" aria-label="Age at move">{age.map((a,i)=><button data-count={a.links[city]} aria-pressed={i===0?'true':'false'}>{a.name}</button>)}</div>
+  </div>
+  <small>© <a href="https://www.statbank.dk/FLY66">Statistics Denmark</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · © EuroGeographics for the administrative boundaries</small>
+</div>
+<script>
+  const routes=document.querySelector('.routes')!;
+  const filters=routes.querySelectorAll('button');
+  filters.forEach((b,i)=>b.onclick=()=>{
+    filters.forEach(el=>el.setAttribute('aria-pressed',String(b===el)));
+    routes.querySelector('strong')!.textContent=Number(b.dataset.count).toLocaleString('en-US');
+    routes.querySelectorAll<SVGPathElement>('[data-edge]').forEach(p=>p.setAttribute('stroke-width',p.dataset.edge!.split(',')[i]));
+  });
+</script>
+<style>
+  .routes{height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;position:relative;container-type:inline-size}
+  svg{height:calc(100% - 33px);width:82%;object-fit:contain}
+  .totals{position:absolute;right:0;top:8%;text-align:right;font-size:clamp(12px,2.95cqw,20px);color:var(--muted)}
+  strong{display:block;color:#a33913;font-size:2.6em;letter-spacing:-.06em;line-height:1.15;font-weight:550}
+  .totals div{display:flex;gap:2.6cqw;color:var(--ink);justify-content:end;font-weight:600}
+  button{min-height:40px}
+  [aria-pressed=true]{color:#a33913;text-decoration:underline;text-underline-offset:5px}
+  small{color:var(--muted);font-size:clamp(11px,2.1cqw,13px);line-height:1.35}
+  small a{text-decoration:underline}
+  @container(max-width:430px){.totals{top:0}.totals div{flex-direction:column;gap:0}button{text-align:right;min-height:32px}svg{width:85%}}
+</style>

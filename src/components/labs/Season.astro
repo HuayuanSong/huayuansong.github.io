@@ -1,0 +1,45 @@
+---
+import runs from '../../data/season.json';
+const path=(k:number)=>runs[k].map((r,i)=>(i?'L':'M')+(i*2)+' '+(280-r[2]*.86).toFixed(1)).join('');
+---
+<figure class="season">
+  <strong class="fig-name">A year in the fjord</strong>
+  <div class="key"><span>Biomass in tonnes</span><strong>Day 365</strong></div>
+  <svg viewBox="-3 0 736 290" role="img" aria-label="Biomass increases in both scenarios. The warmer run ends with more total weight but fewer fish.">
+    {['#3256cf','#b74e22'].map((color,i)=><g>
+      <path d={path(i)+'V280H0Z'} fill={color} fill-opacity=".08"/>
+      <path d={path(i)} stroke={color} stroke-width="3" fill="none"/>
+    </g>)}
+    <line y1="8" y2="281" x1="730" x2="730" stroke="#283552" stroke-dasharray="4 4"/>
+    {runs.map((run,i)=><circle cx="730" cy={280-run[365][2]*.86} r="6" fill={i?'#b74e22':'#3256cf'}/>)}
+  </svg>
+  <input type="range" min="0" max="365" value="365" aria-label="Day of the simulated year"/>
+  <table>
+    <thead><tr><th>Scenario</th><th>Fish</th><th>Mean weight</th><th>Biomass</th></tr></thead>
+    <tbody>{runs.map((run,i)=><tr><td>{i?'+2 °C':'Default'}</td>{run[365].map((v,j)=><td>{v.toLocaleString('en-US')+['',' g',' t'][j]}</td>)}</tr>)}</tbody>
+  </table>
+  <figcaption><slot/></figcaption>
+</figure>
+<script>
+  import runs from '../../data/season.json';
+  const fig=document.querySelector('.season')!;
+  const slider=fig.querySelector('input')!;
+  slider.oninput=()=>{
+    const day=Number(slider.value);
+    fig.querySelector('.key strong')!.textContent='Day '+day;
+    for(const a of ['x1','x2'])fig.querySelector('line')!.setAttribute(a,String(day*2));
+    runs.forEach((run,i)=>{
+      const dot=fig.querySelectorAll('circle')[i];
+      dot.setAttribute('cx',String(2*day));dot.setAttribute('cy',String(280-.86*run[day][2]));
+      const cells=fig.querySelectorAll('tbody tr')[i].querySelectorAll('td');
+      run[day].forEach((n,j)=>cells[j+1].textContent=n.toLocaleString('en-US')+['',' g',' t'][j]);
+    });
+  };
+</script>
+<style>
+  svg{display:block;width:100%;overflow:visible}
+  input{width:100%;accent-color:var(--blue);margin:0;height:35px}
+  .key{display:flex;justify-content:space-between;font-size:16px}
+  td:first-child{color:#3256cf;font-weight:600}tr+tr td:first-child{color:#ac431b}
+  @media(max-width:425px){.season table{font-size:13px}}
+</style>

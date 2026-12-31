@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Architecture from '../../components/Architecture.astro';
+import Terrain from '../../components/Terrain.astro';
+import Current from '../../components/Current.astro';
+import Scan from '../../components/labs/Scan.astro';
+import Routes from '../../components/labs/Routes.astro';
+import Book from '../../components/labs/Book.astro';
+import Reader from '../../components/labs/Reader.astro';
+import Meter from '../../components/labs/Meter.astro';
+import Timing from '../../components/labs/Timing.astro';
+import Shop from '../../components/labs/Shop.astro';
+import Neighbors from '../../components/labs/Neighbors.astro';
+import Season from '../../components/labs/Season.astro';
+import {cases} from '../../data/cases';
+import {projects,notes,github} from '../../data/work';
+import '../../styles/notes.css';
+export function getStaticPaths(){
+  return projects.map((project,index)=>({params:{id:project.id},props:{project,index}}));
+}
+const {project:p,index}=Astro.props;
+const {id}=p;
+const info=cases[id];
+const next=projects[(index+1)%projects.length];
+const related=notes.filter(n=>n.project===id);
+const custom=['open-current','migration','teeth','storybell'].includes(id);
+---
+<Base title={p.title} description={info.intro}>
+  <article class="wrap case">
+    <a class="text-link back" href="/#projects"><Icon name="left"/> All projects</a>
+    <div class="opening">
+      <div class="lead">
+        <span class="meta">{p.area}</span>
+        <h1>{p.title}</h1>
+        <p>{info.intro}</p>
+        <div class="go">
+          {p.duration&&<a data-film={p.title} class="watch" href={'/media/'+id+'.mp4'}><Icon name="play"/>Watch demo <span>{p.duration}</span></a>}
+          <a class="text-link" href={p.app}>Open app <Icon name="external"/></a>
+          <a class="text-link" href={github+'/'+p.repo}>Code <Icon name="github"/></a>
+        </div>
+      </div>
+      <div>
+        <div class:list={['art',id]}>
+          {id==='open-current'&&<Terrain/>}
+          {id==='migration'&&<Routes/>}
+          {id==='teeth'&&<Scan/>}
+          {id==='storybell'&&<Book/>}
+          {!custom&&<img src={'/art/'+p.image} alt="" class="still"/>}
+        </div>
+        {id==='storybell'&&<Reader/>}
+        {custom&&id!=='open-current'&&id!=='storybell'&&<p class="credit">{info.credit}</p>}
+      </div>
+    </div>
+    <Architecture steps={info.steps} heading={id==='open-current'?'How the original forecast works':undefined}/>
+    <div class="story">
+      <div class="prose">
+        <h2>{info.heading}</h2>
+        <p>{info.start}</p>
+        {id==='open-current'&&<Current/>}
+        {id==='haikool'&&<Meter>{info.credit}</Meter>}
+        {id==='naermad'&&<Shop>{info.credit}</Shop>}
+        {id==='storycut'&&<Timing>{info.credit}</Timing>}
+        {id==='findsong'&&<Neighbors>{info.credit}</Neighbors>}
+        {id==='fjord'&&<Season>{info.credit}</Season>}
+        {info.end&&<p>{info.end}</p>}
+        {id==='migration'&&<p>The <a href="https://arxiv.org/abs/0803.0476">Louvain algorithm</a> groups municipalities whose links are stronger than you’d expect from how much each one moves overall. Run it again for a different age group and the borders move. In <a href="/notes/aarhus/">the Aarhus example</a> you can see which towns switch sides.</p>}
+        {id==='teeth'&&<p>I used <a href="https://ieeexplore.ieee.org/document/8984309">MeshSegNet</a> and annotated upper and lower jaws from <a href="https://arxiv.org/abs/2305.18277">3DTeethSeg’22</a>. The <a href={github+'/TeethSegModelling'}>training code</a> lives separately from the Streamlit interface. I built this as a course project at the Technical University of Denmark. It hasn’t been validated for clinical use.</p>}
+        {id==='storybell'&&<p>The downloaded book contains its own reader, words, pictures and audio in one HTML file. The pictures and recordings take up more space embedded this way. In exchange, I know what will happen if someone opens the book on a train with no signal.</p>}
+        {id==='findsong'&&<p>I moved feature lookup into the app after the Spotify audio features endpoint started returning 403 for my new credentials. That left a clear limit. The recommendation only works for songs in the <a href="https://www.kaggle.com/datasets/saurabhshahane/spotgen-music-dataset">historical dataset</a>.</p>}
+        {id==='naermad'&&<p>The beef is a good test. The recipe uses 225 g and the discounted pack has 450 g. I charge the whole 46 kr. The other half can go on tomorrow’s pizza.</p>}
+        {id==='haikool'&&<p>After decoding, I check the three lines again against <a href="https://github.com/cmusphinx/cmudict">CMUdict</a>. A failed check gets one more attempt. There’s no point spending an image request on a poem I already know I’ll reject.</p>}
+      </div>
+      {related.length>0&&<aside class="resources">
+        <h2>Field notes</h2>
+        {related.map(n=><a class="text-link" href={'/notes/'+n.slug+'/'}>{n.title} <Icon name="right"/></a>)}
+      </aside>}
+      <a class="next" href={'/work/'+next.id+'/'}>
+        <span>Next project</span>
+        <strong>{next.title} <Icon name="right" size={24}/></strong>
+      </a>
+    </div>
+  </article>
+</Base>
+<style>
+  .case{max-width:1210px}
+  .back{margin-top:30px;font-size:16px;color:var(--blue)}
+  .opening{display:grid;grid-template-columns:1fr 1.06fr;align-items:center;gap:6%;padding:28px 0 55px}
+  .opening>div{min-width:0}
+  .meta{font-weight:550;font-size:16px}
+  .lead h1{font-size:clamp(52px,5.25vw,80px);letter-spacing:-.064em;line-height:1.02;font-weight:560;margin:14px 0 22px;text-wrap:balance}
+  .lead p{font-size:clamp(20px,1.66vw,25px);line-height:1.43;letter-spacing:-.025em;color:#3f4653}
+  .go{display:flex;gap:9px 24px;align-items:center;flex-wrap:wrap;margin-top:28px}
+  .go a{font-size:16px}
+  .watch{padding:14px 20px 14px 17px}
+  .art{position:relative;aspect-ratio:1.48;display:flex;align-items:center;justify-content:center}
+  .art.open-current{display:block;aspect-ratio:auto}
+  .art.teeth,.art.storybell,.art.migration{aspect-ratio:1.37}
+  .art :global(.still){display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:10px}
+  .credit{font-size:14px;line-height:1.43;color:var(--muted);margin:8px 0 0}
+  .story{margin:auto;padding-top:0}
+  .next{max-width:688px;margin:58px auto 0}
+  .resources+.next{margin-top:0}
+  .resources .text-link{padding:5px 0}
+  @media(max-width:1110px){.opening{gap:4%}.go{gap:9px 18px}.go a{font-size:15px}.watch{padding:13px 15px}}
+  @media(max-width:980px){
+    .case{max-width:860px}.opening{grid-template-columns:1fr;gap:30px;max-width:688px;margin:auto;padding:25px 0 36px}
+    .back{max-width:688px;width:100%;margin:20px auto 0}
+    .go{margin-top:20px}.lead h1{font-size:clamp(42px,8.5vw,68px);margin:12px 0 17px}
+  }
+  @media(max-width:540px){
+    .opening{gap:24px;padding-top:19px}
+    .go{gap:6px 14px}.watch{padding:12px 14px}.watch span{display:none}.go a{gap:5px;font-size:14px}.watch{padding-inline:11px}
+    .lead p{font-size:19px}.lead h1{font-size:clamp(38px,10.8vw,54px)}
+    .art.migration{aspect-ratio:1.24}
+  }
+  @media(max-width:365px){.go{gap:6px 12px}.go .text-link :global(svg){display:none}.go a{font-size:13px}}
+</style>

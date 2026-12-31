@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+interface Props { steps:[string,string][]; heading?:string }
+const {steps}=Astro.props;
+---
+<section aria-label="Architecture" class="pipeline">
+  <h2>{Astro.props.heading??'How it works'}</h2>
+  <ol style={'--cols:'+steps.length}>
+    {steps.map(([name,detail],i)=><li>
+      <div class="node">
+        <svg viewBox="0 0 50 50" width="50" height="50" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {i===0?<>{[0,9,18].map(y=><path d={'M9 '+(14+y)+'l16 -7 16 7 -16 7Z'} fill="#d7e3ff"/>)}</>
+          :i===steps.length-1?<><rect x="5" y="9" width="40" height="32" rx="4" fill="#e1e9ff"/><path d="M5 18h40M10 13.5h1m4 0h1m4 0h1M11 25h12m-12 5h24m-24 5h18"/></>
+          :i===1?<>{[13,25,37].map((y,j)=><g><path d={'M6 '+y+'h38'}/><rect x={[13,28,21][j]} y={y-4} width="6" height="8" rx="2" fill="#becfff"/></g>)}</>
+          :i===2?<>{[12,25,38].map(y=><g><path d={'M8 15L25 '+y+'L42 15M8 35L25 '+y+'L42 35'}/><circle cx="25" cy={y} r="4" fill="#bdceff"/></g>)}{[8,42].map(x=><><circle cx={x} cy="15" r="4" fill="#eef2ff"/><circle cx={x} cy="35" r="4" fill="#eef2ff"/></>)}</>
+          :<><path d="M6 11h6c11 0 9 14 20 14h10m-36 14h6c11 0 9-14 20-14M6 25h36m-7-7 7 7-7 7"/><circle cx="8" cy="11" r="3" fill="#c2d3ff"/><circle cx="8" cy="25" r="3" fill="#c2d3ff"/><circle cx="8" cy="39" r="3" fill="#c2d3ff"/></>}
+        </svg>
+        {i<steps.length-1&&<div class="connector"><Icon name="right" size={15}/></div>}
+      </div>
+      <div><h3>{name}</h3><p>{detail}</p></div>
+    </li>)}
+  </ol>
+</section>
+<style>
+  .pipeline{border-block:1px solid var(--rule);padding:36px 0 44px}
+  h2{font-size:clamp(28px,2.4vw,36px);letter-spacing:-.043em}
+  ol{display:grid;grid-template-columns:repeat(var(--cols),1fr);margin:28px 0 0;padding:0;gap:3%}
+  li{list-style:none}
+  .node{display:flex;align-items:center;color:#234ad6;margin-bottom:16px;gap:17px}
+  .connector{position:relative;flex:1;height:1px;background:#a0b0ea}
+  .connector :global(svg){position:absolute;right:-2px;top:-7px;color:#6b83d5}
+  h3{font-size:19px;line-height:1.26;letter-spacing:-.036em;font-weight:620}
+  p{font-size:16px;line-height:1.45;letter-spacing:-.016em;color:var(--muted);margin-top:7px;text-wrap:pretty}
+  @media(max-width:980px){
+    .pipeline{max-width:688px;margin-inline:auto;padding:28px 0}
+    ol{display:block;margin-top:22px}
+    li{display:flex;gap:20px;align-items:stretch}
+    li:not(:last-child){padding-bottom:22px}
+    .node{flex-direction:column;margin:0;gap:4px}.connector{width:1px;height:auto;margin-bottom:-15px}
+    .connector :global(svg){right:-7px;top:auto;bottom:-6px;transform:rotate(90deg)}
+    h3{font-size:18px}p{margin-top:3px}
+  }
+</style>

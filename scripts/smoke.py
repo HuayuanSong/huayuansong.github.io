@@ -1,5 +1,6 @@
 """Playwright checks of the static site. Point at a local preview by default."""
 from pathlib import Path
+import json
 import os
 import sys
 from playwright.sync_api import sync_playwright
@@ -7,6 +8,9 @@ from playwright.sync_api import sync_playwright
 url = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4397').rstrip('/')
 routes = ["", "notes/", "notes/aarhus/", "notes/the-red-jumper/",
           "notes/forecasting-on-a-cpu/", "notes/wind-forecast/"]
+cases = ['open-current','migration','teeth','storybell','findsong','storycut','haikool','naermad','fjord']
+routes.extend('work/'+name+'/' for name in cases)
+model = json.loads((Path(__file__).parents[1]/'src/data/experiment.json').read_text())
 errors = []
 
 
@@ -37,12 +41,37 @@ with sync_playwright() as pw:
                 errors.append(('overflow',route,width))
         if route == "":
             assert page.evaluate("!performance.getEntriesByType('resource').some(r => r.name.includes('.mp4'))")
-            for metric,peak in [('Solar','1,236'),('Demand','6,813'),('Wind','7,327')]:
-                button(metric).click()
-                assert peak in page.locator('#peak').text_content()
-            button("How to read this chart").click()
-            assert page.locator('#reading').is_visible()
+            assert page.locator('#projects h3 a[href^="/work/"]').count()==len(cases)
+            assert not page.evaluate("performance.getEntriesByType('resource').some(r => r.name.includes('/scan/'))")
+            button('About the wind forecast').click()
+            assert page.locator('#wind-guide').is_visible()
             page.keyboard.press('Escape')
+            for width in (320,390,768,1280):
+                page.set_viewport_size({"width":width,"height":920})
+                for n,dest in enumerate(['open-current','teeth','migration','storybell','open-current']):
+                    assert page.locator('[data-slide]:visible').count()==1
+                    assert page.locator('.rail a:visible').get_attribute('href').startswith('/work/'+dest+'/')
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,n)
+                    if n==0:
+                        page.locator('.sea input').press('Home')
+                        assert '1,640' in page.locator('.sea .read').inner_text()
+                    elif n==1:
+                        page.locator('.scan input[type=range]').press('End')
+                        assert page.locator('.scan img').get_attribute('src')=='/scan/81.webp'
+                    elif n==2:
+                        button('25–29').click()
+                        assert page.locator('.totals strong').inner_text()=='1,469'
+                    elif n==3:
+                        button('Page 4').click()
+                        assert page.locator('.pages img:visible').get_attribute('src')=='/art/p4.webp'
+                    else:
+                        page.locator('.band input').press('End')
+                        assert '19 Dec 12 UTC' in page.locator('.band time').inner_text()
+                    button('Next example').click()
+            button('Next example').press('ArrowLeft')
+            assert page.locator('.band').is_visible()
+            button('Next example').press('ArrowRight')
+            assert page.locator('.sea').is_visible()
             for name,count in [('Visualization',2),('Generative AI',4),('Predictive ML',3),('All',9)]:
                 button(name).click()
                 assert page.locator("[data-area]:visible").count()==count
@@ -80,6 +109,69 @@ with sync_playwright() as pw:
             assert '+6.4%' in page.locator('table:visible').inner_text()
             button('West Denmark').click()
             assert '−10.6%' in page.locator('table:visible').inner_text()
+        elif route=="work/open-current/":
+            for metric,peak in [('Solar','1,236'),('Demand','6,813'),('Wind','7,327')]:
+                button(metric).click()
+                assert peak in page.locator('#peak').text_content()
+            button("How to read this chart").click()
+            assert page.locator('#reading').is_visible()
+            page.keyboard.press('Escape')
+            for region in ['DK1','DK2']:
+                for target in ['wind','solar','load']:
+                    key=region+target
+                    page.select_option('select[name=region]',region)
+                    page.select_option('select[name=target]',target)
+                    for i,h in enumerate(['1','7','25']):
+                        page.select_option('select[name=lead]',h)
+                        score=model['score'][key]
+                        assert float(page.locator('.blend tfoot td:last-child').inner_text())==score['blend'][h]
+                        expected=[score[f][h] for f in model['families']]
+                        assert list(map(float,page.locator('.blend tbody td:last-child').all_text_contents()))==expected
+                        weights=[float(w[:-1]) for w in page.locator('.blend tbody td span').all_text_contents()]
+                        assert all(abs(w-100*f)<=.051 for w,f in zip(weights,model['weights'][key][i]))
+            for series,misses in [('DK1wind',12),('DK2wind',6),('DK2load',1),('DK1load',10)]:
+                page.select_option('.band select',series)
+                assert page.locator('.band strong').inner_text()==str(misses)+' of 48 outside'
+                assert page.locator('.band circle[opacity="1"]').count()==misses
+            page.locator('.band input').press('Home')
+            assert '17 Dec 13 UTC' in page.locator('.band time').inner_text()
+        elif route=='work/migration/':
+            button('18–24').click()
+            assert page.locator('.routes strong').inner_text()=='987'
+        elif route=='work/teeth/':
+            page.locator('.scan input[type=range]').press('Home')
+            page.get_by_label('Show labels').uncheck()
+            assert page.locator('.scan img').get_attribute('src')=='/scan/0.webp'
+            page.wait_for_function('document.querySelector(".scan img").naturalWidth === 720')
+        elif route=='work/storybell/':
+            button('Page 3').click()
+            assert page.locator('.pages img:visible').get_attribute('src')=='/art/p3.webp'
+            assert not page.locator('.narration audio').get_attribute('src')
+            button('Read aloud').click()
+            page.wait_for_function('document.querySelector("audio").currentTime > 0')
+            page.locator('audio').evaluate("a=>a.currentTime=a.duration-.1")
+            page.wait_for_function('document.querySelector("audio").src.endsWith("p4.mp3") && !document.querySelector("audio").paused')
+            assert page.locator('.pages img:visible').get_attribute('src')=='/art/p4.webp'
+            button('Pause').click()
+            assert page.locator('audio').evaluate('a=>a.paused')
+            button('Page 1').click()
+            assert 'One crisp morning' in page.locator('.narration p:visible').inner_text()
+        elif route=='work/storycut/':
+            for key,verb in [('Home','Expand'),('End','Shorten')]:
+                page.locator('.timing input').press(key)
+                assert verb in page.locator('.timing output').inner_text()
+        elif route=='work/naermad/':
+            page.locator('.basket select').nth(1).select_option('2')
+            assert page.locator('.basket output').inner_text()=='138 kr.'
+        elif route=='work/haikool/':
+            page.locator('.meter button').last.click()
+            assert 'line is full' in page.locator('.meter output').inner_text()
+        elif route=='work/findsong/':
+            button('Standardized').click()
+            assert 'BTS' in page.locator('.neighbors table:visible').inner_text()
+        elif route=='work/fjord/':
+            page.locator('.season input').press('Home')
+            assert '100,000' in page.locator('.season table').inner_text()
         print('Checked /'+route,flush=True)
     browser.close()
     assert not errors, errors

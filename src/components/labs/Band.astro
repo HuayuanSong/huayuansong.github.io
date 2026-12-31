@@ -1,0 +1,90 @@
+---
+import {plot,x,format,time,labels,type Series} from '../../visuals/interval';
+interface Props { compare?:boolean }
+const {compare=false}=Astro.props;
+const chart=plot('DK1load');
+const initial=chart.missed.indexOf(true);
+---
+<div class="band">
+  {compare&&<div class="choose">
+    <select aria-label="Archived forecast series">
+      {Object.keys(labels).map(k=><option value={k}>{labels[k as Series]}</option>)}
+    </select>
+    <strong>{chart.summary}</strong>
+  </div>}
+  {!compare&&<div class="summary"><span>{labels.DK1load}</span><strong>{chart.summary}</strong></div>}
+  <div class="plot">
+    <svg viewBox="0 0 640 335" aria-hidden="true">
+      {[25,96,167,238,309].map(v=><path d={'M0 '+v+'h640'} stroke="#b6bfcd" stroke-dasharray="3 5"/>)}
+      <polygon points={chart.interval} fill="#a2c4fc" opacity=".8"/>
+      <polyline fill="none" stroke="#1b49dc" stroke-width="3" points={chart.expected}/>
+      <polyline fill="none" stroke="#19253c" stroke-width="2.7" points={chart.observed}/>
+      {compare&&<path d="M320 5v325" stroke="#66758c" stroke-dasharray="5 6" stroke-width="1.5"/>}
+      {chart.actual.map((w,i)=><circle cx={x(i)} cy={chart.y(w)} r="5.6" fill="#c34615" stroke="#fff" stroke-width="1.5" opacity={chart.missed[i]?1:0}/>)}
+      <line x1={x(initial)} x2={x(initial)} y1="0" y2="330" stroke="#131619" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <circle data-mark cx={x(initial)} cy={chart.y(chart.actual[initial])} r="9" stroke="#172138" stroke-width="3" fill="white"/>
+    </svg>
+    <input aria-label="Inspect the forecast by hour" type="range" min="0" max="47" value={initial}/>
+  </div>
+  <div class="readout">
+    <time>{time(initial)}</time>
+    <span>Actual <b>{format(chart.actual[initial])}</b></span>
+    <span>Forecast <b>{format(chart.forecast[initial])}</b></span>
+    <span>Range <b>{format(chart.lower[initial])}–{format(chart.upper[initial])}</b> MW</span>
+  </div>
+  {compare&&<output>{chart.breakdown}</output>}
+</div>
+<script>
+  import {plot,x,format,time,type Series} from '../../visuals/interval';
+  const band=document.querySelector<HTMLElement>('.band')!;
+  const selector=band.querySelector('select');
+  const slider=band.querySelector('input')!;
+  let chart=plot('DK1load');
+  function read(i:number){
+    const dx=String(x(i));
+    slider.value=String(i);
+    band.querySelector('time')!.textContent=time(i);
+    for (const attr of ['x1','x2'])band.querySelector('line')!.setAttribute(attr,dx);
+    const dot=band.querySelector('[data-mark]')!;
+    dot.setAttribute('cx',dx);
+    dot.setAttribute('cy',String(chart.y(chart.actual[i])));
+    dot.setAttribute('fill',chart.missed[i]?'#ff8b51':'white');
+    const values=[format(chart.actual[i]),format(chart.forecast[i]),format(chart.lower[i])+'–'+format(chart.upper[i])];
+    values.forEach((value,j)=>band.querySelectorAll('b')[j].textContent=value);
+    slider.setAttribute('aria-valuetext',time(i)+', actual '+values[0]+', forecast '+values[1]+', interval '+values[2]+' megawatts');
+  }
+  function changeSeries(key:Series){
+    chart=plot(key);
+    band.querySelector('strong')!.textContent=chart.summary;
+    band.querySelector('output')!.textContent=chart.breakdown;
+    band.querySelector('polygon')!.setAttribute('points',chart.interval);
+    band.querySelectorAll('polyline').forEach((line,i)=>line.setAttribute('points',i?chart.observed:chart.expected));
+    band.querySelectorAll('circle:not([data-mark])').forEach((dot,i)=>{
+      dot.setAttribute('cy',String(chart.y(chart.actual[i])));
+      dot.setAttribute('opacity',chart.missed[i]?'1':'0');
+    });
+    read(+slider.value);
+  }
+  if(selector){
+    selector.onchange=()=>changeSeries(selector.value as Series);
+    changeSeries(selector.value as Series);
+  } else read(+slider.value);
+  slider.oninput=()=>read(+slider.value);
+  slider.onpointermove=e=>{if(e.pointerType==='mouse' && !e.buttons)read(Math.max(0,Math.min(47,Math.round(47*e.offsetX/slider.clientWidth))))};
+</script>
+<style>
+  .band{width:100%;display:flex;flex-direction:column;justify-content:center;container-type:inline-size}
+  .summary,.choose,.readout{display:flex;align-items:center;justify-content:space-between;font-size:clamp(13px,3cqw,20px);gap:6px;line-height:1.4;font-weight:550;letter-spacing:-.02em}
+  .choose{flex-wrap:wrap;font-size:17px}
+  select{font:550 16px 'DM Sans Variable',sans-serif;color:var(--ink);border:1px solid #bec5d0;background:#fafbfe;cursor:pointer;padding:11px 8px;border-radius:6px}
+  strong{font-weight:550;color:#a23a14}
+  output{display:block;color:#1b398c;border-top:1px solid #c9cdd5;margin-top:18px;padding-top:15px;font-size:17px;font-weight:550;word-spacing:.06em}
+  .plot{position:relative;margin:3% 0}
+  svg{display:block;width:100%}
+  input{width:96%;height:100%;position:absolute;inset:0 2%;margin:0;cursor:ew-resize;opacity:0}
+  .plot:has(:focus-visible){outline:2px solid var(--blue)}
+  .readout{font-size:clamp(12px,2.4cqw,16px);font-variant-numeric:tabular-nums;font-weight:450}
+  .readout span:nth-of-type(2){color:#1b49dc}
+  .readout span:last-child{background:#d6e5ff;padding:3px 6px}
+  @container(max-width:495px){.readout{display:grid;grid-template-columns:1fr auto}.summary{font-size:12px}.plot{margin:0}output{font-size:14px}.choose{font-size:15px;gap:12px}.choose select{width:100%}}
+</style>

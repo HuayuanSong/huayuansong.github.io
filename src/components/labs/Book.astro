@@ -1,0 +1,24 @@
+---
+const scenes=['A fox in a red jumper on a snowy path','Finn with a pinecone by a frozen brook','Finn standing beside a frosted leaf','Finn lifting the leaf with his nose'];
+---
+<div class="pages">
+  <div>{scenes.map((text,i)=><img src={'/art/p'+(i+1)+'.webp'} loading="lazy" alt={text} hidden={i!==0}/>)}</div>
+  <div role="group" aria-label="Turn the page">
+    {scenes.map((_,i)=><button aria-pressed={i===0?'true':'false'}>Page {i+1}</button>)}
+  </div>
+</div>
+<script>
+  const pages=document.querySelector('.pages')!;
+  const controls=pages.querySelectorAll('button');
+  controls.forEach((b,i)=>b.onclick=()=>{
+    controls.forEach(c=>c.setAttribute('aria-pressed',String(b===c)));
+    pages.querySelectorAll('img').forEach((img,j)=>img.hidden=i!==j);
+  });
+</script>
+<style>
+  .pages{height:100%;width:100%;display:grid;grid-template-rows:minmax(0,1fr) 44px;gap:5px}
+  .pages>div{display:flex;justify-content:center;gap:5%;align-items:center}
+  img{object-fit:cover;max-height:100%;border-radius:8px;box-shadow:0 6px 16px #42290917}
+  button{font-size:15px;min-height:44px;font-weight:550}
+  button[aria-pressed=true]{color:var(--blue);text-decoration:underline;text-underline-offset:6px}
+</style>

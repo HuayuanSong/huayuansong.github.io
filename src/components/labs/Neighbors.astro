@@ -1,0 +1,31 @@
+---
+import songs from '../../data/neighbors.json';
+---
+<figure class="neighbors">
+  <strong class="fig-name">Closest to Somebody Else</strong>
+  <p>The 1975 · {songs.tempo} BPM</p>
+  <div class="switch" role="group" aria-label="Feature scaling">
+    <button aria-pressed="true">Raw features</button>
+    <button aria-pressed="false">Standardized</button>
+  </div>
+  <div aria-live="polite">
+    {[songs.raw,songs.scaled].map((tracks,i)=><table hidden={i===1}>
+      <thead><tr><th>Song</th><th>BPM</th><th>Distance</th></tr></thead>
+      <tbody>{tracks.map(t=><tr><td>{t.name}<small>{t.artist}</small></td><td>{t.bpm.toFixed(3)}</td><td>{t.distance.toFixed(3)}</td></tr>)}</tbody>
+    </table>)}
+  </div>
+  <figcaption>Compare ranks within each table. Scaling changes the units of distance. <slot/></figcaption>
+</figure>
+<script>
+  const panel=document.querySelector('.neighbors')!;
+  const controls=panel.querySelectorAll('button');
+  controls.forEach((b,i)=>b.onclick=()=>{
+    controls.forEach(c=>c.setAttribute('aria-pressed',String(b===c)));
+    panel.querySelectorAll('table').forEach((t,j)=>t.hidden=j!==i);
+  });
+</script>
+<style>
+  .neighbors{background:#e7f1e8}
+  .neighbors p,small{font-size:15px;color:#49584f;display:block}
+  small{font-size:14px;margin-top:3px}
+</style>

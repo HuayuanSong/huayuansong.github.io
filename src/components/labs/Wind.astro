@@ -1,0 +1,109 @@
+---
+import issue from '../../data/issue.json';
+import Icon from '../Icon.astro';
+const {actual,forecast}=issue.data.DK1wind;
+const x=(i:number)=>Math.round(i*640/47);
+const y=(mw:number)=>Math.round(373-mw*.034);
+const wave=(series:number[],t=0)=>series.map((w,i)=>(i?'L':'M')+x(i)+' '+Math.round(y(w)*(1-t)+t*391)).join('');
+const mills=[[155,141,1,16],[385,178,.68,-36],[538,219,.48,5],[43,249,.33,-52],[295,218,.38,23],[606,249,.29,32]];
+const initial=25;
+---
+<div class="sea">
+  <svg viewBox="0 0 640 397" aria-hidden="true">
+    <defs>
+      <linearGradient id="tide" x2="0" y2="100%"><stop stop-color="#295af5"/><stop offset="1" stop-color="#e1e9ff"/></linearGradient>
+      <linearGradient id="steel"><stop stop-color="#183ac4"/><stop offset=".38" stop-color="#4f78fb"/><stop offset=".5" stop-color="#1438ba"/><stop offset="1" stop-color="#10287e"/></linearGradient>
+      <linearGradient id="sun" x2="0" y2="100%"><stop stop-color="#ff9957"/><stop offset="1" stop-color="#ffe4a0"/></linearGradient>
+      <linearGradient id="air"><stop stop-color="#6e93f7" stop-opacity="0"/><stop offset=".22" stop-color="#a8bdf7"/><stop offset=".8" stop-color="#a8bdf7"/><stop offset="1" stop-color="#6e93f7" stop-opacity="0"/></linearGradient>
+      <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#ed6f40"/></pattern>
+      <g id="blade">
+        <path d="M-3.6 0Q-3 -10 -6 -21Q-9 -32 1 -126L3 -128L5 -25L3 0Z" fill="#2348dd"/>
+        <path d="M-2 0L-3 -25L2 -123L2 -19L2 0Z" fill="#7399ff"/>
+      </g>
+    </defs>
+    <circle cx="478" cy="119" r="95" fill="url(#sun)"/>
+    <circle cx="478" cy="119" r="95" fill="url(#dots)" opacity=".6"/>
+    {Array.from({length:29},(_,i)=><path d={'M0 '+(71+i*7)+'C220 '+(10+i*10)+' 297 '+(295-i*1.6)+' 640 '+(73+i*6)} fill="none" stroke="url(#air)" stroke-width=".92"/>)}
+    {[[307,70,1.3],[331,52,.95],[354,65,.7],[283,58,.65]].map(([x,y,s])=><path d="M-9 -4 Q-3 -5 0 0 Q4 -7 11 -7" transform={'translate('+x+' '+y+') scale('+s+')'} stroke="#1b358c" stroke-width="1.45" fill="none"/>)}
+    {mills.slice().reverse().map(([xx,yy,s,angle])=><g transform={'translate('+xx+' '+yy+') scale('+s+')'} opacity={Math.min(1,s+.46)}>
+      <path d="M-3 0L-7 244H7L3 0Z" fill="url(#steel)"/>
+      <path d="M-2 0L-4 244" stroke="white" opacity=".8"/>
+      <g transform={'rotate('+angle+')'}>
+        <g class="rotor" style={'animation-duration:'+(13+7*s)+'s'}>
+          {[0,120,240].map(a=><use href="#blade" transform={'rotate('+a+')'}/>)}
+        </g>
+      </g>
+      <circle r="7" fill="#142d9e"/><circle r="4" fill="#f3f5ff"/><circle r="2" fill="#6581db"/>
+    </g>)}
+    <path d={wave(actual)+'V391H0Z'} fill="url(#tide)"/>
+    {Array.from({length:24},(_,i)=><path d={wave(actual,i/24)} fill="none" stroke="#2147d6" stroke-width={i?1:3} opacity={1-i*.025}/>)}
+    <path d={wave(forecast)} fill="none" stroke="var(--paper)" stroke-width="4" stroke-linejoin="round"/>
+    <path d={wave(forecast)} fill="none" stroke="#131d43" stroke-dasharray="6 5" stroke-width="2.7"/>
+    <line data-rule x1={x(initial)} x2={x(initial)} y1="192" y2="390" stroke="#202e5b" stroke-dasharray="3 4"/>
+    {[actual,forecast].map((data,i)=><circle cx={x(initial)} cy={y(data[initial])} data-value={i} r="6" stroke-width="2.5" stroke="white" fill={i?'#131d43':'#2348dd'}/>)}
+  </svg>
+  <input type="range" min="0" max="47" value={initial} aria-label="West Denmark wind, hourly from 17 December 2026"/>
+  <button class="pause" type="button" aria-label="Pause turbines" title="Pause turbines"><i></i></button>
+  <button type="button" class="explain" aria-label="About the wind forecast" popovertarget="wind-guide"><Icon name="help" size={18}/></button>
+  <div id="wind-guide" class="guide" popover>
+    <button popovertarget="wind-guide" popovertargetaction="hide" aria-label="Close forecast guide"><Icon name="close"/></button>
+    <strong>Forty-eight hours of wind</strong>
+    <p>The edge of the blue wave follows measured generation in western Denmark. The dashed line is what my original ensemble predicted at 12:21 UTC on 17 December 2026. Each point marks the end of one hour.</p>
+    <p>Try 16:00 UTC on the 18th. The turbines produced 882 MW more than I’d forecast. <a href="/work/open-current/#ranges">See where the prediction range missed.</a></p>
+    <p>Adapted from <a href="https://www.energidataservice.dk/">Energinet</a> via Open Current · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  </div>
+  <div class="read"><time>18 Dec 14 UTC</time><span>Actual <b>{Math.round(actual[initial]).toLocaleString('en-US')}</b></span><span>Forecast <b>{Math.round(forecast[initial]).toLocaleString('en-US')}</b> MW</span></div>
+</div>
+<script>
+  import issue from '../../data/issue.json';
+  const sea=document.querySelector<HTMLElement>('.sea')!;
+  const slider=sea.querySelector('input')!;
+  const rotate=sea.querySelector<HTMLButtonElement>('.pause')!;
+  const {actual,forecast}=issue.data.DK1wind;
+  function show(i:number) {
+    const x=String(Math.round(i*640/47));
+    slider.value=String(i);
+    const date=issue.times[i].slice(8,10)+' Dec '+issue.times[i].slice(11,13)+' UTC';
+    sea.querySelector('time')!.textContent=date;
+    for (const attr of ['x1','x2']) sea.querySelector('[data-rule]')!.setAttribute(attr,x);
+    const results=[actual[i],forecast[i]].map((mw,j)=>{
+      const dot=sea.querySelectorAll('circle[data-value]')[j];
+      dot.setAttribute('cx',x);
+      dot.setAttribute('cy',String(Math.round(373-mw*.034)));
+      return sea.querySelectorAll('b')[j].textContent=Math.round(mw).toLocaleString('en-US');
+    });
+    slider.setAttribute('aria-valuetext',date+', actual '+results[0]+', forecast '+results[1]+' megawatts');
+  }
+  show(+slider.value);
+  slider.oninput=()=>show(+slider.value);
+  slider.onpointermove=e=>{if(e.pointerType==='mouse' && !e.buttons)show(Math.max(0,Math.min(47,Math.round(47*e.offsetX/slider.clientWidth))))};
+  rotate.onclick=()=>{
+    const paused=sea.classList.toggle('paused');
+    rotate.title=paused?'Start turbines':'Pause turbines';
+    rotate.setAttribute('aria-label',rotate.title);
+  };
+</script>
+<style>
+  .sea{position:relative;width:100%;font-size:clamp(13px,1.08vw,16px)}
+  svg{display:block;width:100%;overflow:hidden}
+  .rotor{animation:turn linear infinite}
+  @keyframes turn{to{transform:rotate(360deg)}}
+  .paused .rotor{animation-play-state:paused}
+  .sea>button{position:absolute;top:0;right:0;width:38px;height:38px;display:grid;place-items:center;color:#505976;border-radius:50%}
+  .sea>.explain{top:36px}
+  button:hover{background:#e8ebfa}
+  i{width:10px;height:13px;border-inline:3px solid currentColor}
+  .paused i{border:6px solid transparent;border-left:10px solid;width:0;height:0;transform:translateX(4px)}
+  input{position:absolute;inset:auto 0 0;width:100%;height:50%;opacity:0;margin:0;cursor:ew-resize}
+  .sea:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:5px}
+  .read,.read span{display:flex;align-items:center;font-variant-numeric:tabular-nums}
+  .read{justify-content:space-between;line-height:2;color:#333d59;gap:4px;padding-top:5px}
+  .read span{gap:4px}
+  .read span:before{content:'';width:1.55em;border-top:solid 3px var(--blue);margin-right:3px}
+  .read span:last-child:before{border-top:2px dashed #131d43}
+  b{font-weight:620}
+  @media(prefers-reduced-motion:reduce){.pause{display:none!important}.sea>.explain{top:0}}
+  @media(max-width:950px){.read span:before{width:12px;margin:0}.read{letter-spacing:-.03em}.read span{gap:3px}}
+  @media(max-width:412px){.read{font-size:12px}}
+  @media(max-width:355px){.read{flex-wrap:wrap}.read time{width:100%;line-height:1.1}}
+</style>

@@ -13,7 +13,7 @@ import Icon from './Icon.astro';
       <button data-key="load" aria-pressed="false">Demand</button>
     </div>
     <span class="period">Dec 2026 <button popovertarget="reading" class="info" aria-label="How to read this chart"><Icon name="help" size={18}/></button></span>
-    <div id="reading" popover>
+    <div id="reading" class="guide" popover>
       <button popovertarget="reading" popovertargetaction="hide" aria-label="Close chart guide"><Icon name="close"/></button>
       <strong>Thirty days of power</strong>
       <p>Each blue line follows one hour of the day across 1–30 December 2026, from left to right. Midnight is at the back. The last hour of the day is at the front. All times are UTC.</p>
@@ -54,12 +54,5 @@ import Icon from './Icon.astro';
   .metrics [aria-pressed=true]:after{content:'';position:absolute;bottom:5px;height:2px;left:0;right:0;background:currentColor}
   .period{color:var(--muted);font-size:14px;gap:4px}
   .info{justify-content:center;width:30px}
-  #reading{margin:auto;border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 60px #10253c21;padding:28px 34px;font-size:17px;line-height:1.55;max-width:min(460px,90vw);background:white;color:var(--ink)}
-  #reading button{position:absolute;right:18px;top:15px;width:42px}
-  #reading strong{font-size:22px;letter-spacing:-.04em}
-  #reading p{margin:14px 0 0}
-  #reading p:last-child{font-size:14px}
-  #reading a{color:var(--blue);text-decoration:underline}
-  #reading::backdrop{background:#141a2338}
   @media(max-width:600px){figcaption{margin:0 1%;font-size:15px}.metrics{gap:15px}.period{font-size:13px}}
 </style>

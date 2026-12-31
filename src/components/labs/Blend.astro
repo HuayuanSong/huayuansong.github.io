@@ -1,0 +1,74 @@
+---
+import model from '../../data/experiment.json';
+const models=['Original model','Refitted tree','Ridge','LightGBM','XGBoost','Chronos-2 · zero-shot','Chronos-2 · LoRA','TTM · raw','TTM · scaled'];
+const scores=model.score.DK1wind;
+const names=model.families as (keyof typeof scores)[];
+---
+<figure class="blend">
+  <strong class="fig-name">Which models got a vote?</strong>
+  <div class="selects">
+    <label>Region<select name="region"><option value="DK1">West (DK1)</option><option value="DK2">East (DK2)</option></select></label>
+    <label>Target<select name="target"><option value="wind">Wind</option><option value="solar">Solar</option><option value="load">Demand</option></select></label>
+    <label>Hours ahead<select name="lead"><option value="1">1–6</option><option value="7">7–24</option><option value="25">25–48</option></select></label>
+  </div>
+  <table>
+    <thead><tr><th>Model</th><th>Weight</th><th>MAE (MW)</th></tr></thead>
+    <tbody>{models.map((m,i)=><tr>
+      <td>{m}</td>
+      <td><div class="bar"><i style={'width:'+model.weights.DK1wind[0][i]*100+'%'}></i><span>{(model.weights.DK1wind[0][i]*100).toFixed(1)}%</span></div></td>
+      <td>{scores[names[i]]['1'].toFixed(2)}</td>
+    </tr>)}</tbody>
+    <tfoot><tr><td>Ensemble</td><td>100%</td><td>{scores.blend['1']}</td></tr></tfoot>
+  </table>
+  <output>The blend beat the best individual model in this slice.</output>
+  <figcaption>Weights were set before the October test. Mean absolute error (MAE) is measured on the October forecasts. Smaller is better. The bars use a common 0–100% scale. Rounded weights can sum to just under or over 100%.</figcaption>
+</figure>
+<script>
+  import model from '../../data/experiment.json';
+  const fig=document.querySelector<HTMLElement>('.blend')!;
+  const [region,target,lead]=fig.querySelectorAll('select');
+  const trs=fig.querySelectorAll('tbody tr');
+  const output=fig.querySelector('output')!;
+  function profile(){
+    const key=(region.value+target.value) as keyof typeof model.weights;
+    const scores=model.score[key];
+    const start=lead.value as keyof typeof scores.blend;
+    const weights=model.weights[key][lead.selectedIndex];
+    const errors=model.families.map(name=>scores[name as keyof typeof scores][start]);
+    const best=errors.indexOf(Math.min(...errors));
+    trs.forEach((tr,i)=>{
+      tr.querySelector('i')!.style.width=100*weights[i]+'%';
+      tr.querySelector('span')!.textContent=(100*weights[i]).toFixed(1)+'%';
+      tr.querySelector('td:last-child')!.textContent=errors[i].toFixed(2);
+      tr.classList.toggle('winner',i===best);
+    });
+    const combined=scores.blend[start];
+    fig.querySelector('tfoot td:last-child')!.textContent=combined.toFixed(2);
+    const diff=combined-errors[best];
+    const name=trs[best].firstElementChild!.textContent;
+    output.textContent=name+' had the lowest individual error. The blend’s error was '+(diff===0?'the same.':Math.abs(diff).toFixed(2)+' MW '+(diff<0?'lower.':'higher.'));
+  }
+  profile();
+  [region,target,lead].forEach(select=>select.onchange=profile);
+</script>
+<style>
+  .selects{display:flex;gap:4%;margin-block:22px}
+  label{font-size:14px;color:var(--muted);flex:1}
+  select{display:block;width:100%;margin-top:5px;border:1px solid #bec5d0;border-radius:6px;padding:10px 8px;font:550 16px 'DM Sans Variable',sans-serif;color:var(--ink);background:#fafbfe;cursor:pointer}
+  .bar{position:relative;text-align:right;isolation:isolate}
+  .bar i{position:absolute;height:55%;left:0;top:24%;background:#6084ee;transition:width .23s var(--ease-out);border-radius:1px;z-index:-1}
+  .bar span{background:#eff1f5;padding-left:4px}
+  th:nth-child(2){width:40%}
+  .blend td{padding-block:11px}
+  tfoot{color:#193ebb;font-weight:650}
+  .winner td:last-child{font-weight:730}
+  output{display:block;margin-top:22px;font-size:18px;font-weight:530;line-height:1.45}
+  @media(max-width:600px){
+    th:nth-child(2){width:28%}
+    .selects{gap:6px}
+    select{font-size:14px;padding:10px 2px}
+    .blend table{font-size:14px}.blend td{padding-block:9px}
+    output{font-size:16px}
+  }
+  @media(max-width:380px){.selects{flex-wrap:wrap}label:first-child{flex-basis:100%}.blend table{font-size:13px}}
+</style>

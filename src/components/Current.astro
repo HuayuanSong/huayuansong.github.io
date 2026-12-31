@@ -1,0 +1,78 @@
+---
+import workers from '../data/workers.json';
+import experiment from '../data/experiment.json';
+import Blend from './labs/Blend.astro';
+import Band from './labs/Band.astro';
+const source='https://github.com/HuayuanSong/open-current/blob/44fb4ba/';
+const lab=source+'research/forecasting/';
+const groupNames={trees:'Tree worker',neural:'Neural worker',ttm:'TinyTimeMixer'};
+const keys=Object.keys(workers.workers) as (keyof typeof workers.workers)[];
+const tasks={DK1wind:'West · Wind',DK1solar:'West · Solar',DK1load:'West · Demand',DK2wind:'East · Wind',DK2solar:'East · Solar',DK2load:'East · Demand'};
+const ablations=Object.keys(experiment.ablate) as (keyof typeof experiment.ablate)[];
+---
+<p>I went with one start a day for the historical experiment. At 12:15 UTC I pretended to be running the next forecast. I could see power measurements up to noon, and the midnight ECMWF weather forecast for six locations. I had to predict 48 hourly averages in each of two regions, starting with the hour ending at 13:00.</p>
+<p>The weather forecast has two dates. One says when the model ran. The other says when it expects the wind to blow. Join on the second date alone and it’s very easy to give a model tomorrow’s weather update in today’s training example.</p>
+<p>I used archived runs and required all twelve five-minute power readings for each hour. I couldn’t recover the exact publication time of every historical weather run or every revision of a meter reading. The 15 minutes I allowed for power data and the 12 hours for weather are assumptions in the <a href={lab+'PROTOCOL.md'}>backtest</a>.</p>
+
+<h2>How much was the weather worth?</h2>
+<p>I gave the tree its recent production history, including lags from one hour to a week, statistics over 6, 24 and 168 hours, and the average at the same hour over the previous seven days. Then I ran a version without the weather inputs.</p>
+<figure>
+  <strong class="fig-name">Mean absolute error, MW</strong>
+  <table>
+    <thead><tr><th>Series</th><th>No weather</th><th>Weather</th><th>Drop</th></tr></thead>
+    <tbody>{ablations.map(key=>{
+      const {lightgbm:withWx,lightgbm_no_weather:without}=experiment.ablate[key];
+      return <tr><td>{tasks[key]}</td><td>{without.toFixed(1)}</td><td>{withWx.toFixed(1)}</td><td><em>{((1-withWx/without)*100).toFixed(1)}%</em></td></tr>
+    })}</tbody>
+  </table>
+  <figcaption>First experiment, <a href={lab+'metrics.csv'}>June–September 2026</a>. Matched LightGBM runs across all 48 hours, 88 eligible starts per region. These dates later became development data.</figcaption>
+</figure>
+<p>For western wind, almost half the error disappeared. For demand, the gain was a few percent. A single number across all six series would have made it hard to see how differently the same extra data behaved.</p>
+
+<h2 id="weights">Who gets to predict the second day?</h2>
+<p>I tried both <a href="https://arxiv.org/abs/1603.02754">XGBoost</a> and LightGBM. For <a href="https://arxiv.org/abs/2510.15821">Chronos-2</a>, I compared the pretrained model with one I’d adapted using <a href="https://arxiv.org/abs/2106.09685">LoRA</a>. For <a href="https://arxiv.org/abs/2401.03955">TinyTimeMixer</a> (TTM), I kept the backbone frozen, trained a head with weather inputs, and tried two ways of scaling the data.</p>
+<p>I used the forecasts each model had made on dates it hadn’t trained on to fit a weighted average. For each region, target and band of hours ahead, the rule was the same.</p>
+<div class="equation" role="math" aria-label="The forecast is the sum of each model prediction multiplied by its weight. All weights are nonnegative and sum to one.">
+  <span>ŷ<sub>h</sub> = ∑<sub>m</sub> w<sub>m,b(h)</sub> ŷ<sub>m,h</sub></span>
+  <small>w ≥ 0 &nbsp;·&nbsp; ∑<sub>m</sub> w<sub>m,b(h)</sub> = 1</small>
+</div>
+<p>Here <em>h</em> is the hour ahead, <em>b</em> picks one of three bands, and <em>m</em> indexes the models. I pulled the weights a little towards equal shares to make it harder for one good stretch to give a model the entire forecast.</p>
+<p>Keep western wind selected and switch from the first six hours to the second day. The zero-shot Chronos model goes from about a fifth of the forecast to zero. Now look at its October error.</p>
+<Blend/>
+<p>The weights came from June–July and August–September, each predicted from earlier data. I kept training labels on the earlier side of each boundary, including the last 48-hour window. I locked the settings before scoring October. Only 13 of the first 24 dates in each region had complete inputs and outcomes. Those forecasts overlap.</p>
+<p>For the second day of western wind, zero-shot Chronos would have beaten the blend by nearly 28 MW. I could have given it a bigger share after seeing that. I’d also have used up my test month. Across the whole 48 hours the blend came first on four of six tasks. <a href="/notes/forecasting-on-a-cpu/">Refitting one cheap tree</a> explained a surprising amount of the improvement.</p>
+
+<h2>What a forecast costs on GitHub Actions</h2>
+<p>On my Mac, a warm pass through the adapted Chronos model took 356 milliseconds for all six series. In a scheduled job I also pay for starting a process, checking the model files, importing libraries, loading weights and writing the result. TinyTimeMixer even needed a separate Python environment to keep its dependencies compatible.</p>
+<figure>
+  <strong class="fig-name">Inside {workers.count} saved forecasts</strong>
+  <table>
+    <thead><tr><th>Process</th><th>Median</th><th>95th pct.</th><th>Peak RAM¹</th></tr></thead>
+    <tbody>{keys.map(key=>{
+      const w=workers.workers[key];
+      return <tr><td>{groupNames[key]}</td><td>{w.median.toFixed(2)} s</td><td>{w.p95.toFixed(2)} s</td><td>{w.rss.toLocaleString('en-US')} MB</td></tr>
+    })}</tbody>
+  </table>
+  <figcaption>26 November–31 December 2026. Each <a href={source+'forecast/worker.py'}>worker timer</a> starts inside the Python process. The neural worker includes Chronos and the earlier neural models. Queue time, data collection, failed runs and publication are outside this sample. ¹ Median of each process’s peak resident memory, in decimal MB.</figcaption>
+</figure>
+<p>These figures answer a narrower question than “how late will the map be?” To see the difference, here’s what happened one afternoon in November.</p>
+
+<h2>Two seconds between a good reading and a stale map</h2>
+<p>At 12:44:59 UTC on 3 November, collection got the power data. At 12:45:01 the forecast job asked for the same data again. Energinet returned HTTP 429. I’d also put a recovery job behind the checks I used for deploying new code. A failed forecast could hold back the readings I’d already collected.</p>
+<p>I let the two steps share a fresh, complete response, keeping its original timestamp. A refresh could then publish the observations and keep the last valid forecast. Code deployments still had to pass the stricter checks. At 13:16 the next <a href={source+'docs/incident-2026-11-03.md'}>live check</a> reused 2,070 records with no second call.</p>
+
+<h2 id="ranges">What did the interval miss?</h2>
+<p>Here’s one forecast I actually issued. Move along the chart to see where measured demand in western Denmark left the blue band. The orange dots mark those hours.</p>
+<figure>
+  <Band compare/>
+  <figcaption>Issued 17 December 2026 at 12:21 UTC. The blue line is the original October ensemble, including its archived wind forecast. Black shows the observations. Demand is calculated from generation and net imports. Times mark the ends of the hours. The vertical scale adjusts to each series. Adapted from <a href="https://www.energidataservice.dk/">Energinet</a> via Open Current, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</figcaption>
+</figure>
+<p>For western demand, 38 of 48 readings landed inside the band. That’s 79%, almost exactly the 80% I aimed for. Look at where the ten misses are, though. All ten came on the second day, five of them in a row. If you were planning around Friday evening, that 79% figure would be cold comfort.</p>
+<p>Switch to eastern demand. Only one hour missed there. Now try western wind. Twelve misses, again all on the second day. The 80% target applies to individual hours across many forecasts. I’d need many more days to judge calibration. I kept the <a href={lab+'uncertainty/README.md'}>range checks</a> separate from model selection. A better point forecast can still give me worse intervals. The <a href="/notes/wind-forecast/">newer wind model</a> uses more recent weather and generation readings. I held back its ranges when they failed calibration. The wind curves here and on the homepage come from the original ensemble.</p>
+<p class="records">For the full experiment, see the <a href={lab+'v2/PROTOCOL.md'}>selection protocol</a>, <a href={lab+'v2/final_selection.json'}>weights</a>, <a href={lab+'v2/lead_metrics.csv'}>hourly bands</a> and <a href={lab+'v2/RESULTS.md'}>holdout scores</a>.</p>
+<style>
+  .equation{text-align:center;margin:32px auto;color:#183695;font:italic 35px/1.4 Georgia,serif}
+  .equation small{display:block;font:21px/1.5 Georgia,serif}
+  sub{font-size:.57em}.records{font-size:17px}
+  @media(max-width:480px){table{font-size:13px!important}td,th{padding-inline:3px!important}.equation{font-size:29px}}
+</style>

@@ -14,10 +14,11 @@ const groupFor=(area:string)=>area==='Generative AI'?1:['Forecasting','Computer 
   <div class="sr" aria-live="polite" id="status"></div>
   <ul>
     {projects.map(p=><li data-area={groupFor(p.area)}>
-      <a class="thumb" href={p.app} aria-hidden="true" tabindex="-1"><img loading="lazy" src={'/art/'+p.image} alt=""/></a>
-      <div class="name"><h3><a href={p.app}>{p.title} <Icon name="external" size={18}/></a></h3><p>{p.question}</p></div>
+      <a class="thumb" href={'/work/'+p.id+'/'} aria-hidden="true" tabindex="-1"><img loading="lazy" src={'/art/'+p.image} alt=""/></a>
+      <div class="name"><h3><a href={'/work/'+p.id+'/'}>{p.title} <Icon name="right" size={20}/></a></h3><p>{p.question}</p></div>
       <div class="actions">
         {p.duration && <a class="demo" data-film={p.title} href={'/media/'+p.id+'.mp4'} aria-label={'Watch '+p.title+' demo'}><Icon name="play" size={16}/>Demo <span>{p.duration}</span></a>}
+        <a class="open-app" href={p.app} aria-label={'Open '+p.title}>App <Icon name="external" size={16}/></a>
         <a href={github+'/'+p.repo} aria-label={p.title+' code on GitHub'}>Code <Icon name="github" size={18}/></a>
       </div>
     </li>)}
@@ -46,14 +47,16 @@ const groupFor=(area:string)=>area==='Generative AI'?1:['Forecasting','Computer 
   h3{font-size:25px;line-height:1.26;letter-spacing:-.045em;font-weight:600}
   h3 svg{color:var(--muted);vertical-align:baseline}
   p{font-size:16px;color:var(--muted);margin:4px 0 0;letter-spacing:-.015em}
-  .actions{gap:38px;justify-content:flex-end}
+  .actions{gap:25px;justify-content:flex-end}
   .actions a{gap:7px;min-height:44px;font-size:16px;font-weight:550}
   .demo span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-  @media(max-width:850px){li:not([hidden]){gap:16px;grid-template-columns:86px 1fr auto}.thumb{width:86px;height:70px}.actions{gap:20px}}
-  @media(max-width:680px){
+  @media(max-width:940px){li:not([hidden]){gap:16px;grid-template-columns:86px 1fr auto}.thumb{width:86px;height:70px}.actions{gap:20px}}
+  @media(max-width:780px){
     .filters{gap:0 16px}.filters button{font-size:14px}
     li:not([hidden]){grid-template-columns:70px 1fr;gap:1px 14px;padding:19px 0 10px;align-items:start}
-    .thumb{width:70px;height:62px}h3{font-size:21px}p{font-size:15px}.actions{grid-column:2;justify-content:start;gap:23px}
+    .thumb{width:70px;height:62px}h3{font-size:21px}p{font-size:15px}.actions{grid-column:2;justify-content:start;gap:17px}
     .actions a{font-size:15px}
   }
+  @media(max-width:490px){.demo span{display:none}.actions{gap:13px}.actions a{gap:4px}}
+  @media(max-width:370px){.actions{grid-column:1/-1;justify-content:space-between}}
 </style>

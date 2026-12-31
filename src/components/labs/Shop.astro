@@ -1,0 +1,27 @@
+---
+const items=[['Durum pizza dough',27],['Smoked BBQ beef',46],['Pizza cheese',19]];
+---
+<figure class="basket">
+  <strong class="fig-name">BBQ beef pizza</strong>
+  <p>Change how many packs you buy.</p>
+  {items.map(([name,price])=><label>{name}<span>{price} kr.</span><select aria-label={'Packs of '+name} data-price={price}>{[0,1,2,3].map(n=><option selected={n===1}>{n}</option>)}</select></label>)}
+  <div><span>Discounted items</span><output>92 kr.</output></div>
+  <figcaption><slot/></figcaption>
+</figure>
+<script>
+  const basket=document.querySelector('.basket')!;
+  const counts=Array.from(basket.querySelectorAll('select'));
+  counts.forEach(el=>el.onchange=()=>{
+    basket.querySelector('output')!.textContent=counts.reduce((sum,c)=>sum+Number(c.dataset.price)*Number(c.value),0)+' kr.';
+  });
+</script>
+<style>
+  .basket{background:#f4efe3}
+  .basket p{font-size:16px;color:#565349;margin-bottom:15px}
+  label,.basket div{display:flex;align-items:center;gap:6%;border-top:1px solid #d5cfbf;font-size:17px;padding:13px 0}
+  label span{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+  select{font:inherit;background:var(--paper);color:var(--ink);border:1px solid #b1aa94;padding:6px;border-radius:4px;min-width:60px}
+  .basket div{justify-content:space-between;font-weight:600}
+  output{font-size:27px;letter-spacing:-.04em}
+  @media(max-width:450px){label{font-size:15px}}
+</style>

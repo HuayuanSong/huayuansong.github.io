@@ -67,3 +67,11 @@ video{display:block;width:100%;height:auto;max-height:calc(88dvh - 112px);backgr
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   .note img,button:active,.watch:active{transform:none!important}
 }
+
+.guide{margin:auto;border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 60px #10253c21;padding:28px 34px;font-size:17px;line-height:1.55;max-width:min(460px,90vw);background:white;color:var(--ink)}
+.guide button{position:absolute;right:18px;top:15px;width:42px}
+.guide strong{font-size:22px;letter-spacing:-.04em}
+.guide p{margin:14px 0 0}
+.guide p:last-child{font-size:14px}
+.guide a{color:var(--blue);text-decoration:underline}
+.guide::backdrop{background:#141a2338}

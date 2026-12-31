@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Terrain from '../components/Terrain.astro';
+import Showcase from "../components/Showcase.astro";
 import Work from '../components/Work.astro';
 import {notes, jobs, linkedin} from '../data/work';
 ---
@@ -12,9 +12,12 @@ import {notes, jobs, linkedin} from '../data/work';
         <p class="role">Senior Data Scientist <span>·</span> Copenhagen, DK</p>
         <h1>Huayuan <em>Song</em></h1>
         <p class="bio">I work on subscriber retention at <a href="https://www.subsets.com/">Subsets</a>. After hours, I try to forecast Danish wind power and keep a storybook fox in the same red jumper.</p>
-        <a href="/media/huayuan-song.mp4" class="watch" data-film="Huayuan Song · Selected work"><Icon name="play" size={19}/>Watch reel <span>1:20</span></a>
+        <div class="intro-links">
+          <a href="/media/huayuan-song.mp4" class="watch" data-film="Huayuan Song · Selected work"><Icon name="play" size={19}/>Watch reel <span>1:20</span></a>
+          <a href="#projects" class="text-link">Explore projects <Icon name="down" size={17}/></a>
+        </div>
       </div>
-      <Terrain/>
+      <Showcase/>
     </section>
     <section id="notes">
       <div class="section-title">
@@ -41,15 +44,15 @@ import {notes, jobs, linkedin} from '../data/work';
   </div>
 </Base>
 <style>
-  .intro{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;padding:clamp(30px,3.3vw,67px) 0 clamp(49px,5vw,86px);gap:22px}
-  .intro-copy{padding:14px 0 0}
+  .intro{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;padding:clamp(30px,2.5vw,47px) 0 clamp(42px,4vw,70px);gap:32px}
+  .intro-copy{padding:0 0 32px}
   .role{font-size:16px;letter-spacing:-.014em;font-weight:530;display:flex;gap:10px;align-items:center;color:#404752}
   .role span{color:var(--blue)}
   h1{margin:17px 0 21px;font-size:clamp(66px,6.66vw,110px);line-height:1;letter-spacing:-.076em;font-weight:570;white-space:nowrap}
   h1 em{margin-left:.055em;font-family:var(--serif);font-size:1.13em;line-height:.95;color:var(--blue);font-weight:400;letter-spacing:-.037em}
   .bio{font-size:clamp(19px,1.52vw,24px);max-width:23em;letter-spacing:-.025em;line-height:1.49;color:#414553}
   .bio a{color:var(--ink);text-decoration:underline;text-decoration-color:#9c9eac;text-underline-offset:4px}
-  .watch{margin-top:30px}
+  .intro-links{margin-top:30px;display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap}
   .featured{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.1vw,36px)}
   .cover{aspect-ratio:1.63;overflow:hidden;border-radius:9px;background:#dce4f1}
   .cover img{display:block;width:100%;height:100%;object-fit:cover}
@@ -68,14 +71,16 @@ import {notes, jobs, linkedin} from '../data/work';
     .note img{transition:transform 300ms var(--ease-out)}
     .note:hover img{transform:scale(1.035)}
   }
-  @media(max-width:960px){.intro{gap:7px;grid-template-columns:1fr 1fr}h1{font-size:6.95vw}.bio{font-size:18px}.role{font-size:14px}.watch{margin-top:23px}}
+  @media(max-width:960px){.intro{gap:7px;grid-template-columns:1fr 1fr}h1{font-size:6.95vw}.bio{font-size:18px}.role{font-size:14px}.intro-links{margin-top:23px;gap:9px 16px}.intro-links .text-link{font-size:15px}.watch{font-size:16px;padding:14px 17px}}
   @media(max-width:760px){
     .intro,#about{grid-template-columns:1fr}.intro{gap:24px;padding:31px 0 44px}
     .intro-copy{padding:0}.role{font-size:15px}h1{font-size:clamp(48px,12.7vw,80px);margin:17px 0}
-    .bio{max-width:29em;font-size:18px}.watch{margin-top:22px}
+    .bio{max-width:29em;font-size:18px}.intro-links{margin-top:22px}
     .featured{grid-template-columns:1fr;gap:36px}
     .meta{margin:14px 0 6px}.note h3{font-size:26px}
     #about{gap:34px;padding-bottom:44px}#about p{font-size:18px;margin:18px 0}
     #about li{grid-template-columns:106px auto}
   }
+  @media(max-width:418px){.intro-links .watch span{display:none}.intro-links{gap:9px 20px}}
+  @media(max-width:355px){.intro-links .text-link{font-size:14px;gap:3px}.intro-links{gap:12px}.watch{font-size:15px;gap:6px;padding:14px 12px}}
 </style>

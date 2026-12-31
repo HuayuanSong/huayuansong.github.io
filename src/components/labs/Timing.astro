@@ -1,0 +1,29 @@
+<figure class="timing">
+  <strong class="fig-name">Can the film fit 30 seconds?</strong>
+  <label for="time">Measured speech <b>28.5 s</b></label>
+  <input id="time" type="range" value="28.5" min="20" max="40" step=".1"/>
+  <div class="axis"><span>20 s</span><span>30 s</span><span>40 s</span></div>
+  <output for="time">Fits at 0.95× speed.</output>
+  <figcaption><slot/></figcaption>
+</figure>
+<script>
+  const timing=document.querySelector('.timing')!;
+  const duration=timing.querySelector('input')!;
+  duration.oninput=()=>{
+    const seconds=Number(duration.value);
+    timing.querySelector('b')!.textContent=seconds.toFixed(1)+' s';
+    const speed=Math.max(.9,Math.min(1.1,seconds/30));
+    const pause=(30-seconds/speed)/4;
+    const message=pause>.350001?'Expand the script. Too much silence.':pause<-.000001?'Shorten the script. Too fast to fit.':
+      'Fits at '+speed.toFixed(2)+'× speed'+(pause>.00001?' with '+pause.toFixed(2)+' s extra per scene.':'.');
+    timing.querySelector('output')!.textContent=message;
+  };
+</script>
+<style>
+  .timing{background:#e8eff6}
+  label,.axis{display:flex;justify-content:space-between;font-size:16px;align-items:center;font-variant-numeric:tabular-nums}
+  label{margin:24px 0 5px}
+  input{width:100%;height:34px;margin:0;accent-color:var(--blue);cursor:pointer}
+  .axis{font-size:14px;color:var(--muted)}
+  output{display:block;margin-top:24px;font-weight:570;letter-spacing:-.02em;color:#173498}
+</style>

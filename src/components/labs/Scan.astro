@@ -1,0 +1,37 @@
+<div class="scan">
+  <input type="range" min="0" max="40" value="25" aria-label="Rotate the scan"/>
+  <img loading="lazy" src="/scan/66.webp" width="720" height="720" alt="Annotated upper dental arch, each tooth in a different color."/>
+  <div class="tools"><span>↔ Drag to rotate</span><label><input type="checkbox" checked/> Show labels</label></div>
+</div>
+<script>
+  const scan=document.querySelector<HTMLElement>('.scan')!;
+  const image=scan.querySelector('img')!;
+  const slider=scan.querySelector<HTMLInputElement>('[type=range]')!;
+  const color=scan.querySelector<HTMLInputElement>('[type=checkbox]')!;
+  const seen=new Set<string>();
+  function renderScan() {
+    const pos=Number(slider.value);
+    const src=(i:number)=>'/scan/'+(i+(color.checked?41:0))+'.webp';
+    image.src=src(pos);
+    image.alt=color.checked?'Annotated upper dental arch, each tooth in a different color.':'Upper dental arch without labels.';
+    slider.setAttribute('aria-valuetext',Math.round((pos-20)*2.75)+' degrees');
+    for(let i=Math.max(0,pos-3);i<=Math.min(40,pos+3);i++){
+      if (seen.has(src(i)))continue;
+      seen.add(src(i));
+      new Image().src=src(i);
+    }
+  }
+  slider.oninput=color.onchange=renderScan;
+  const visible=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){renderScan();visible.disconnect()}});
+  visible.observe(scan);
+</script>
+<style>
+  .scan{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+  img{height:calc(100% - 44px);width:100%;object-fit:contain;display:block;filter:drop-shadow(0 11px 9px #20295719)}
+  [type=range]{position:absolute;inset:0 auto auto 10%;width:80%;height:calc(100% - 44px);cursor:ew-resize;opacity:0;z-index:1}
+  [type=range]:focus-visible + img{outline:2px solid var(--blue)}
+  .tools,label{display:flex;align-items:center;justify-content:center;font-size:15px;gap:6px;min-height:44px}
+  .tools{gap:7%;width:100%;color:var(--muted)}
+  label{color:var(--ink);cursor:pointer}input{accent-color:var(--blue);width:18px;height:18px;margin:0}
+  @media(max-width:410px){.tools,label{font-size:13px}}
+</style>

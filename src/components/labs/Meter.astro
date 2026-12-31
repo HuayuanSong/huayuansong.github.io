@@ -1,0 +1,34 @@
+---
+const poem=[
+  [['The',1],['boatman',2],['rows',1],['slow',1]],
+  [['The',1],['cherry',2],['blossoms',2],['blush',1],['pink',1]],
+  [['Sunlight',2],['breaks',1],['the',1],['calm',1]]
+] as const;
+---
+<figure class="meter">
+  <strong class="fig-name">Read the lines one word at a time</strong>
+  {poem.map((words,i)=><div class="line">
+    <span>{[5,7,5][i]}</span>
+    {words.map(([word,count],j)=><button data-left={[5,7,5][i]-words.slice(0,j+1).reduce((sum,w)=>sum+w[1],0)} aria-pressed={i===0&&j===1?'true':'false'}>{word}<small>{'●'.repeat(count)}</small></button>)}
+  </div>)}
+  <output>After “boatman” there are 2 syllables left.</output>
+  <figcaption><slot/></figcaption>
+</figure>
+<script>
+  const panel=document.querySelector('.meter')!;
+  const words=panel.querySelectorAll('button');
+  words.forEach(b=>b.onclick=()=>{
+    words.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+    const n=Number(b.dataset.left);
+    panel.querySelector('output')!.textContent='After “'+b.firstChild!.textContent+'” '+(n===0?'the line is full.':n===1?'there is 1 syllable left.':'there are '+n+' syllables left.');
+  });
+</script>
+<style>
+  .meter{background:#e6f0ed}
+  .line{display:flex;align-items:baseline;gap:2%;margin:24px 0;font:italic 400 clamp(18px,4vw,36px)/1.1 var(--serif)}
+  .line span{font:500 14px var(--mono);color:#51645e;width:7%}
+  button{height:1.9em;min-height:44px}
+  small{display:block;font:10px/1.5 sans-serif;letter-spacing:3px;margin-top:4px;color:#758c86}
+  button[aria-pressed=true],button[aria-pressed=true] small{color:var(--blue)}
+  output{font-size:17px}
+</style>
