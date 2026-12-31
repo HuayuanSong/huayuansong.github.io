@@ -10,7 +10,7 @@ const candidates=form.querySelector<HTMLElement>('.candidates')!;
 const submit=form.querySelector<HTMLButtonElement>('[type=submit]')!;
 const hint=form.querySelector<HTMLElement>('.hint')!;
 const result=root.querySelector<HTMLElement>('.reveal')!;
-const article=document.querySelector<HTMLElement>('#after-pick')!;
+const reasoning=document.querySelector<HTMLDetailsElement>('#reasoning')!;
 const task=()=>select.value as Task;
 const chart=result.querySelector('svg')!;
 const traces=Array.from(chart.querySelectorAll('path'));
@@ -60,7 +60,7 @@ function prepare(preserve=false){
     : 'The ensemble runs three workers in two Python environments. I fitted its weights on these same forecasts, which gives it an advantage here.';
   heading.textContent='Choose a model';
   form.hidden=false;
-  result.hidden=article.hidden=true;
+  result.hidden=true;
   updateHint();
 }
 
@@ -127,8 +127,12 @@ function compare(key:Task,pick:Family){
     result.querySelector('.inspect')!.textContent=message;
   }
   trace(pick);
-  article.querySelector('[data-finding]')!.textContent=details[key];
+  result.querySelector('[data-finding]')!.textContent=details[key];
 }
+
+// Reveal the target before the browser follows the link, without submitting a pick.
+document.querySelector('a[href="#my-decision"]')!.addEventListener('click',()=>{reasoning.open=true});
+if(location.hash==='#my-decision')reasoning.open=true;
 
 single.onchange=()=>prepare(true);
 candidates.onchange=updateHint;
@@ -138,7 +142,8 @@ form.onsubmit=event=>{
   if(!pick)return;
   compare(task(),pick);
   form.hidden=true;
-  result.hidden=article.hidden=false;
+  result.hidden=false;
+  reasoning.open=true;
   heading.textContent=single.checked?'October · Single models':'October results';
   moveToStart();
 };

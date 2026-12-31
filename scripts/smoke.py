@@ -41,6 +41,25 @@ def check_decision():
     single = page.get_by_role('checkbox', name='Single model only')
     assert selector.input_value() == 'DK2load' and not single.is_checked()
     assert submit.is_disabled() and results.is_hidden()
+    article = page.locator('#after-pick')
+    assert article.is_hidden()
+    skip = page.get_by_role('link', name='Skip to my decision', exact=True)
+    skip.press('Enter')
+    page.wait_for_url('**/#my-decision')
+    assert article.is_visible() and results.is_hidden() and submit.is_disabled()
+    assert page.locator('#my-decision').evaluate('el=>el===document.activeElement')
+    assert page.locator('[name=model]:checked').count() == 0
+    assert article.locator('h2').all_text_contents() == [
+        'Why did I choose the ensemble?', 'What did the unseen data reveal?',
+        'Would I make the same decision again?'
+    ]
+    page.locator('.method summary').click()
+    assert page.locator('.method p').first.is_visible()
+    page.get_by_role('link', name='Back to the experiment').click()
+    page.wait_for_url('**/#decision')
+    assert page.locator('#decision form').is_visible() and results.is_hidden()
+    page.locator('#reasoning > summary').click()
+    assert article.is_hidden()
     assert {k for k,t in tasks.items() if t['original']=='blend'} == {'DK1wind','DK2solar'}
     checked = 0
     for constrained in (False, True):
@@ -185,6 +204,7 @@ with sync_playwright() as pw:
             page.keyboard.press('Escape')
             for width in (320,390,768,1280):
                 page.set_viewport_size({"width":width,"height":920})
+                assert page.locator('.intro-links').evaluate('el=>Math.abs(el.firstElementChild.offsetTop-el.lastElementChild.offsetTop)<16'),width
                 for n,dest in enumerate(['open-current','teeth','migration','storybell','open-current']):
                     assert page.locator('[data-slide]:visible').count()==1
                     assert page.locator('.rail a:visible').get_attribute('href').startswith('/work/'+dest+'/')
@@ -212,7 +232,13 @@ with sync_playwright() as pw:
             for name,count in [('Visualization',2),('Generative AI',4),('Predictive ML',3),('All',9)]:
                 button(name).click()
                 assert page.locator("[data-area]:visible").count()==count
-            assert page.locator('[data-film]').count()==9
+            for label, destination in [('Explore projects', '#projects'),
+                                       ('Try an experiment', '/notes/would-you-ship-it/'),
+                                       ('Read field notes', '/notes/')]:
+                assert page.get_by_role('link', name=label, exact=True).get_attribute('href') == destination
+            assert not page.locator('.intro [data-film]').count()
+            demos = page.locator('[data-film]').evaluate_all("els=>els.map(el=>el.getAttribute('href'))")
+            assert sorted(demos)==sorted(f'/media/{name}.mp4' for name in cases if name!='teeth')
             page.set_viewport_size({"width":390, "height":780})
             for link in page.locator('[data-film]').all():
                 link.focus()
@@ -357,6 +383,11 @@ with sync_playwright() as pw:
             page.locator('.season input').press('Home')
             assert '100,000' in page.locator('.season table').inner_text()
         print('Checked /'+route,flush=True)
+    reader = browser.new_page(java_script_enabled=False)
+    reader.goto(url+'/notes/would-you-ship-it/#my-decision')
+    assert reader.locator('#my-decision').is_visible()
+    assert reader.locator('#decision form').is_hidden()
+    reader.close()
     browser.close()
     assert not errors, errors
     print('All checks passed')

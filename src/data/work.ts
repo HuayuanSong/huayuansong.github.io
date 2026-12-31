@@ -18,7 +18,7 @@ export const projects = [
 
 export const notes = [
   { slug:"would-you-ship-it", title:"Would you have shipped this model?", area:"Open Current", minutes:4, image:"picks.svg", project:"open-current", interactive:true,
-    summary:"Choose among ten forecasting models using the accuracy and runtime figures I had. Then see how your choice performed in October." },
+    summary:"Pick a model using the errors and timings I had before the October test, or skip to what I chose and why." },
   { slug:"missing-tooth", title:"A missing tooth at 97.64% accuracy", area:"3D tooth segmentation", minutes:2, image:"teeth.jpg", project:"teeth", interactive:true,
     summary:"I deliberately mislabeled 3,879 vertices on a dental scan. Move the errors around the jaw and see what happens to one tooth." },
   { slug:"eight-extra-syllables", title:"Three lines, eight syllables too many", area:"HaiKool", minutes:3, image:"lighthouse.svg", project:"haikool", interactive:true,

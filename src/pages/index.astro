@@ -14,8 +14,8 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
         <h1>Huayuan <em>Song</em></h1>
         <p class="bio">I work on subscriber retention at <a href="https://www.subsets.com/">Subsets</a>. After hours, I forecast Danish wind power and try to keep a storybook fox in the same red jumper.</p>
         <div class="intro-links">
-          <a href="/media/huayuan-song.mp4" class="watch" data-film="Huayuan Song · Selected work"><Icon name="play" size={19}/>Watch reel <span>1:20</span></a>
-          <a href="#projects" class="text-link">Explore projects <Icon name="down" size={17}/></a>
+          <a href="#projects" class="watch">Explore projects <Icon name="down" size={18}/></a>
+          <a href="/notes/would-you-ship-it/" class="text-link">Try an experiment <Icon name="right" size={18}/></a>
         </div>
       </div>
       <Showcase/>
@@ -23,7 +23,7 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
     <section id="notes">
       <div class="section-title">
         <h2>Field notes</h2>
-        <a class="text-link" href="/notes/">All notes <Icon name="right" size={18}/></a>
+        <a class="text-link" href="/notes/">Read field notes <Icon name="right" size={18}/></a>
       </div>
       <p class="notes-intro">I spend as much time working out whether a model is worth running as I do getting it to work. Some days the most useful thing I do is <a href="/work/open-current/#incident">remove a duplicate API call</a>.</p>
       <div class="featured">
@@ -47,7 +47,7 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
 </Base>
 <style>
   .intro{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;padding:clamp(30px,2.5vw,47px) 0 clamp(42px,4vw,70px);gap:32px}
-  .intro-copy{padding:0 0 32px}
+  .intro-copy{padding:0 0 32px;container-type:inline-size}
   .role{font-size:16px;letter-spacing:-.014em;font-weight:530;display:flex;gap:10px;align-items:center;color:#404752}
   .role span{color:var(--blue)}
   h1{margin:17px 0 21px;font-size:clamp(66px,6.66vw,110px);line-height:1;letter-spacing:-.076em;font-weight:570;white-space:nowrap}
@@ -55,6 +55,7 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
   .bio{font-size:clamp(19px,1.52vw,24px);max-width:23em;letter-spacing:-.025em;line-height:1.49;color:#414553}
   .bio a{color:var(--ink);text-decoration:underline;text-decoration-color:#9c9eac;text-underline-offset:4px}
   .intro-links{margin-top:30px;display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap}
+  .intro-links .watch{padding-inline:22px}
   #notes .section-title{margin-bottom:15px}
   .notes-intro{max-width:39em;margin-bottom:30px;font-size:clamp(18px,1.48vw,22px);line-height:1.48;letter-spacing:-.022em;color:#414553;text-wrap:pretty}
   .notes-intro a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
@@ -87,6 +88,17 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
     #about{gap:34px;padding-bottom:44px}#about p{font-size:18px;margin:18px 0}
     #about li{grid-template-columns:106px auto}
   }
-  @media(max-width:418px){.intro-links .watch span{display:none}.intro-links{gap:9px 20px}}
-  @media(max-width:355px){.intro-links .text-link{font-size:14px;gap:3px}.intro-links{gap:12px}.watch{font-size:15px;gap:6px;padding:14px 12px}}
+  @container(max-width:380px){
+    .intro-links{gap:10px 15px}
+    .intro-links .watch{font-size:15px;gap:7px;padding:14px 16px}
+    .intro-links .text-link{gap:5px}
+  }
+  @container(max-width:333px){
+    .intro-links{column-gap:12px}
+    .intro-links .watch,.intro-links .text-link{font-size:14px;gap:4px}
+    .intro-links .watch{padding-inline:13px}
+  }
+  @container(max-width:308px){.role{font-size:14px;gap:6px}.intro-links :global(svg){display:none}}
+  @media(max-width:390px){#notes .text-link{font-size:15px;gap:5px}}
+  @media(max-width:360px){#notes h2{font-size:30px}#notes .text-link{font-size:14px}}
 </style>

@@ -1,32 +1,52 @@
 ---
+import Icon from '../../components/Icon.astro';
 import Note from '../../layouts/Note.astro';
 import Decision from '../../components/labs/Decision.astro';
 const source='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/forecasting/v2/';
 ---
 <Note slug="would-you-ship-it">
   <Fragment slot="title">Would you have shipped <em>this model?</em></Fragment>
-  <p>At 08:47 UTC on 27 October 2026, I saved my model choices for Open Current’s Danish power forecasts. By 08:50 I had the test scores. Here’s what I knew at 08:47.</p>
+  <p>Every half hour, Open Current needed a 48-hour forecast of Danish wind power, solar power and electricity demand. I had ten models to choose from and a CPU to run them on.</p>
+  <p>At 08:47 UTC on 27 October 2026, I saved my choices. Three minutes later, I had the test scores. Which model would you have picked at 08:47?</p>
+  <p class="shortcut"><a href="#my-decision">Skip to my decision <Icon name="down" size={17}/></a></p>
   <Decision/>
-  <div id="after-pick" class="prose" hidden>
-    <h2>What changed across all ten candidates?</h2>
-    <p data-finding></p>
-    <p>I chose <a href="/work/open-current/#weights">the ensemble</a> for all six tasks. It had the lowest error on all six in development and on four in October. XGBoost did better on solar in western Denmark and TinyTimeMixer on demand in the east. I deployed the choices I’d saved at 08:47.</p>
-    <p>That decision left me maintaining three workers in two Python environments. If you picked a simpler model for solar, I’d ask you <a href="/work/open-current/#tradeoff">what else you need those workers for</a>.</p>
+  <details id="reasoning">
+    <summary>My decision and the October results</summary>
+    <div id="after-pick" class="prose">
+      <h2 id="my-decision" tabindex="-1">Why did I choose the ensemble?</h2>
+      <p>I chose the <a href="/work/open-current/#weights">ensemble</a> for all six forecasts. It had the lowest average error from June through September for wind, solar and demand in both eastern and western Denmark.</p>
+      <p>For wind in the west, combining models cut the average error from 394.82 MW with LightGBM to 363.20 MW. For solar in the east, the ensemble beat XGBoost by less than 1 MW.</p>
+      <p>That solar result alone wouldn’t justify maintaining three workers in two Python environments. But I needed <a href="/work/open-current/#tradeoff">the same workers for wind and demand</a>. Switching just the solar forecast to a single model would have saved me very little work.</p>
 
-    <h2>Could I run your model every half hour?</h2>
-    <p>Before I could schedule a forecast, I needed to reproduce it. In a trial run, Chronos gave me different predictions for the same inputs after I reloaded the adapter. One run used training mode and the other used evaluation mode. I now set evaluation mode explicitly and compare the reloaded forecast with the one in memory.</p>
-    <p>With four training windows per batch, Chronos took about 2.7 seconds per step and memory use peaked near 4.7 GB. I reduced the batch to two windows. For the scaled TinyTimeMixer run, I cached the output of the frozen backbone and checked it against a regular forward pass.</p>
-    <p>Once the models were in memory, even the slowest forecast I timed took less than half a second. The scheduled job had to load them each time. I measured <a href="/work/open-current/#workers">how long each worker took across 699 saved forecasts</a> on GitHub Actions.</p>
+      <h2>What did the unseen data reveal?</h2>
+      <p>I’d used the summer forecasts to tune the models and fit the ensemble weights. That gave the ensemble an advantage. October was my first chance to see how much of that lead would hold up.</p>
+      <p>The ensemble had the lowest October error on <strong>four of six forecasts</strong>. XGBoost beat it on solar in western Denmark. For demand in the east, the unscaled version of TinyTimeMixer averaged 64.00 MW of error against the ensemble’s 65.77 MW.</p>
+      <p>Only 13 start dates per region had complete inputs and all 48 hours of outcomes. Forecasts issued a day apart shared 24 of those hours.</p>
 
-    <h2>How I assessed your choice</h2>
-    <p>I assessed <a href="#decision">your choice</a> using the June–September errors and the timings from my Mac. If another model had a lower error and took no longer to train or run, I’d try it first. I excluded models with missing timings from that comparison.</p>
-    <p>I trained through May to predict June and July, then through July to predict August and September. Each test started at noon UTC with the weather forecast from midnight. I dropped training windows whose 48-hour outcomes crossed the cutoff.</p>
-    <p>I used those summer forecasts twice, first to tune the models and then to fit the ensemble weights. That gave the ensemble an advantage in the summer comparison. October was my first chance to test the whole decision on new data.</p>
-    <p>Only 13 dates in each region had every input and all 48 outcomes. Switching to XGBoost and TinyTimeMixer based on those results would have made October part of model selection, too.</p>
-    <p>I could have made my October scores look better in about five minutes by changing two picks. Finding out whether I’d improved the forecast would have taken another month.</p>
-  </div>
+      <h2>Would I make the same decision again?</h2>
+      <p>Yes. I deployed the choices I’d saved at 08:47. Before switching either forecast, I’d compare XGBoost and TinyTimeMixer with the ensemble on new dates to see if their leads held up.</p>
+      <p>I could have made my October scores look better in about five minutes by changing two picks. Finding out whether I’d improved the forecast would have taken another month.</p>
+
+      <details class="method">
+        <summary>How I tested the models and measured runtime</summary>
+        <p>I trained through May to predict June and July, then through July to predict August and September. Each test started at noon UTC with the weather forecast from midnight. I dropped training windows whose 48-hour outcomes crossed the cutoff.</p>
+        <p>The feedback in the experiment uses the June–September errors and timings from my Mac. If another model had a lower error and took no longer to train or run, I’d try it first. I excluded models with missing timings from that comparison.</p>
+        <p>In a trial run, Chronos gave me different predictions for the same inputs after I reloaded the adapter. One run used training mode and the other used evaluation mode. I now set evaluation mode explicitly and compare the reloaded forecast with the one in memory.</p>
+        <p>With four training windows per batch, Chronos took about 2.7 seconds per step and memory use peaked near 4.7 GB. I reduced the batch to two windows. For the scaled TinyTimeMixer run, I cached the output of the frozen backbone and checked it against a regular forward pass.</p>
+        <p>Once the models were in memory, even the slowest forecast I timed took less than half a second. The scheduled job had to load them each time. I measured <a href="/work/open-current/#workers">how long each worker took across 699 saved forecasts</a> on GitHub Actions.</p>
+      </details>
+      <p class="shortcut"><a href="#decision"><Icon name="up" size={17}/> Back to the experiment</a></p>
+    </div>
+  </details>
   <p slot="sources">The October 2026 experiment is archived. See the <a href={source+'PROTOCOL.md'}>evaluation plan</a>, <a href={source+'IMPLEMENTATION_NOTES.md'}>pilot notes</a>, <a href={source+'chronos_experiment.py'}>reload check</a>, <a href={source+'development_metrics.csv'}>development scores</a>, <a href={source+'final_selection.json'}>saved choices</a>, <a href={source+'evaluation_audit.json'}>evaluation timestamp</a>, <a href={source+'holdout_metrics.csv'}>October results</a>, <a href={source+'RESULTS.md'}>CPU measurements</a> and <a href={new URL('../selected_models.csv',source)}>original models</a>.</p>
 </Note>
 <style>
   em{color:var(--blue);font:italic 400 1.07em/1 var(--serif);letter-spacing:-.03em;white-space:nowrap}
+  #reasoning{max-width:688px;margin-inline:auto}
+  summary{cursor:pointer;color:var(--blue);font-size:18px;font-weight:550;letter-spacing:-.02em;padding-block:16px;border-block:1px solid var(--rule)}
+  #my-decision{margin-top:32px}
+  .shortcut a{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:17px;font-weight:550;text-decoration:none}
+  .shortcut a:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+  .method{margin-top:30px}
+  .method p{margin-block:1em;font-size:.95em}
 </style>

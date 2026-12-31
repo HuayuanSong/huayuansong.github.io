@@ -12,7 +12,7 @@ const models=rank('DK2load','dev');
     </select>
   </div>
   <form autocomplete="off">
-    <p class="instruction" id="instructions">Forecast the next 48 hours on a CPU. You’ll fit the model offline and run it every half hour. Lower mean absolute error (MAE) is better.</p>
+    <p class="instruction" id="instructions">Compare the June–September errors and runtimes I had at 08:47. Lower mean absolute error (MAE) is better. Pick a model to reveal the October results.</p>
     <div class="mode">
       <label><input id="single" type="checkbox" aria-describedby="scope"/>Single model only</label>
       <span id="scope" aria-live="polite">10 candidates · Blends allowed</span>
@@ -30,7 +30,7 @@ const models=rank('DK2load','dev');
         <span class="cost">{timing(m).warm}</span>
       </label>)}
     </div>
-    <p class="caveat prior">Errors cover June–September. I timed all six series together using four CPU threads on my Mac. A warm run starts with the model already loaded. A dash means I have no comparable timing.</p>
+    <p class="caveat prior">I timed all six forecasts together on four CPU threads on my Mac. Training happens offline. A warm run starts with the model already loaded. A dash means I have no comparable timing.</p>
     <p class="caveat rule" id="rule">The ensemble runs three workers in two Python environments. I fitted its weights on these same forecasts, which gives it an advantage here.</p>
     <div class="pick">
       <p class="hint" aria-live="polite">Select a model to see how it works.</p>
@@ -52,13 +52,14 @@ const models=rank('DK2load','dev');
       <div class="after"></div>
     </div>
     <p class="inspect" aria-live="polite"></p>
+    <p class="finding" data-finding></p>
     <p class="caveat">Lines connect the same model across both rankings. Select a name to trace it. October had 13 complete forecast starts per region. The 48-hour windows overlap.</p>
     <div class="again">
       <button type="button" class="reset"><Icon name="left" size={17}/> Choose again</button>
       <button type="button" class="another">Try another forecast <Icon name="right" size={17}/></button>
     </div>
   </section>
-  <noscript>Enable JavaScript to choose a model, or use the results linked below.</noscript>
+  <noscript>Choosing a model requires JavaScript. You can still read my decision and the October results below.</noscript>
 </section>
 <script>
   import '../../visuals/decision';
@@ -117,6 +118,8 @@ const models=rank('DK2load','dev');
   .ranking :global(button.mine),.ranking :global(button.chosen),.ranking :global(button[aria-pressed=true]){font-weight:680}
   .ranking :global(button[aria-pressed=true]){text-decoration:underline;text-underline-offset:3px}
   .inspect{border-top:1px solid #c9d2e6;padding-top:15px;color:#213e89;font-weight:550;min-height:3em}
+  .finding{margin:12px 0}
+  @media(scripting:none){.topline,form{display:none}}
   .again{padding-top:16px;border-top:1px solid #c9d2e6;margin-top:18px}
   .again button{color:#1e3cad;min-height:38px;gap:6px;font-size:16px;font-weight:580}
   @media(hover:hover) and (pointer:fine){
