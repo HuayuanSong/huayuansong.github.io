@@ -7,7 +7,7 @@ const line=(values:number[])=>values.map((v,i)=>(i?'L':'M')+i*2+' '+(240-v*.094)
 ---
 <Note slug="one-weigh-in">
   <p>Suppose I tell you the average salmon in my simulation weighed 150 grams at the start of the year and just under two and a half kilos at the end. You get one more weigh-in. Which day would you pick?</p>
-  <p>I tried this with the three growth curves in Fjord. I used the temperature model to give me the last weight, then adjusted one number in each of the other two curves until all three agreed on day 365.</p>
+  <p>I used Fjord’s temperature model to simulate the year. Then I adjusted one growth parameter in each of two other models until all three predicted the same weight on day 365.</p>
   <figure class="growth">
     <strong class="fig-name">Choose a day to weigh the fish</strong>
     <div class="values"><b>Day 365</b><span>Gap between extremes <strong>0 g</strong></span></div>
@@ -25,11 +25,11 @@ const line=(values:number[])=>values.map((v,i)=>(i?'L':'M')+i*2+' '+(240-v*.094)
   </figure>
   <h2>I’d pick day 131</h2>
   <p>The temperature model puts the fish at 594 g that day. The von Bertalanffy curve puts it at 780 g. The gap is 186 g, nearly a third of the smaller estimate. By the end of the year it’s under a gram.</p>
-  <p>I used Fjord’s calm scenario. The temperature curve adds a little to the cube root of the weight each day. The size of that increment depends on the water temperature. The two other curves in this version of Fjord work towards a fixed 6.5 kg limit. They have no idea when summer starts.</p>
+  <p>In Fjord’s calm scenario, the temperature model adds a daily increment to the cube root of the fish’s weight. Warmer days in this simulation produce larger increments. The other two curves approach a fixed 6.5 kg limit and have no seasonal input.</p>
   <h2>Where the perfect fit came from</h2>
-  <p>I gave the other two curves the answer. Starting with a growth multiplier between zero and two, I tried the midpoint. If the fish ended up too heavy, I kept the lower half of the interval. Too light, I kept the upper half. I ran that bisection separately for each curve.</p>
-  <p>The multipliers came out to {curves[1].rate.toFixed(5)} for Gompertz and {curves[2].rate.toFixed(5)} for von Bertalanffy. Scoring the models on day 365 after doing that would give me a very satisfying zero and tell me next to nothing.</p>
-  <p>There’s a catch with my choice of day, too. I went looking for the biggest gap between the extremes. If you only wanted to tell the temperature model and Gompertz apart, try day 259. They’re about 93 grams apart there, compared with 53 on day 131.</p>
+  <p>I used bisection to fit each curve. I started with a growth multiplier between zero and two and tried the midpoint. If the final weight was too high, I kept the lower half of the interval. If it was too low, I kept the upper half. Then I repeated the process.</p>
+  <p>The multipliers came out to {curves[1].rate.toFixed(5)} for Gompertz and {curves[2].rate.toFixed(5)} for von Bertalanffy. The near-zero error on day 365 follows directly from how I fitted the curves. It tells me little about how well they describe the rest of the year.</p>
+  <p>I chose day 131 because it gives the widest spread across all three curves. Change the question and I’d change the date. To distinguish the temperature model from Gompertz alone, I’d weigh the fish on day 259. Those two predictions are about 93 grams apart then, compared with 53 on day 131.</p>
   <p slot="sources">This is a numerical exercise using the <a href="https://github.com/HuayuanSong/fjord-salmon-lab/blob/2dd0161/dist/model.mjs">Fjord simulation</a> with illustrative parameters. The reference series is synthetic. I kept its daily inputs fixed and changed only the growth law and its multiplier. No farm observations went into the fit.</p>
 </Note>
 <script>

@@ -7,16 +7,16 @@ const source="https://github.com/HuayuanSong/open-current/tree/44fb4ba/research/
 <Note slug="wind-forecast">
   <p>At noon I make a forecast for six this evening. At one I make another. At two I try again. If the wind dies down at six, I can get all three wrong in one go.</p>
 
-  <p>In December I had to decide whether to take the old wind forecast off Open Current. I’d been running two versions side by side. The newer one used fresher weather forecasts. For the first six hours I also adjusted it according to how fast wind generation had risen or fallen over the last two 15-minute periods.</p>
+  <p>In December I had to decide whether to take the old wind forecast off Open Current. I’d been running two versions side by side. The updated model used more recent weather forecasts. For the first six hours, I also adjusted the prediction using the change in wind generation between two consecutive 15-minute averages.</p>
 
-  <p>By the time I sat down to compare them, I had 12,000 forecast errors per model in western Denmark alone. How many evenings like that one had I actually seen?</p>
+  <p>I had 12,000 forecast errors per model in western Denmark alone. How many evenings like that one did they represent?</p>
 
   <h2>How six o’clock got into the table</h2>
-  <p>Every hour I had a chance to pair up two forecasts. I took the first on-time update and the latest forecast from the old model already available for that start. They had to predict the same 48 hours. If I was missing even one of the 48 readings from Energinet, I left the pair out.</p>
+  <p>For each hourly start, I paired the first on-time forecast from the updated model with the latest forecast already available from the previous model. Both had to cover the same 48 hours. If even one reading from Energinet was missing, I excluded the pair.</p>
 
-  <p>That gave me 250 complete pairs in each region. Multiply by 48 and there are the 12,000 errors per model. Move the start forward one hour, though, and 47 of the hours I’m scoring are still in the window.</p>
+  <p>That left 250 complete pairs per region. Each forecast covers 48 hours, giving me 12,000 errors per model. But when I move the start forward by an hour, 47 of those hours stay in the window.</p>
 
-  <p>Six o’clock shows up as a six-hour forecast at noon, a five-hour forecast at one and a four-hour forecast at two. Each answers a useful question. All three get marked against the same meter reading.</p>
+  <p>Six o’clock shows up as a six-hour forecast at noon, a five-hour forecast at one and a four-hour forecast at two. Each answers a useful question. I score all three against the same meter reading.</p>
 
   <figure>
     <span class="fig-name">Mean absolute error, in MW</span>
@@ -38,12 +38,12 @@ const source="https://github.com/HuayuanSong/open-current/tree/44fb4ba/research/
     <figcaption>24 November through 10 December 2026, UTC. A minus sign means the updated forecast had less error. Both regions had 250 complete pairs from 408 planned hourly starts.</figcaption>
   </figure>
 
-  <p>In the west, average error fell by 10.6%. The update did better in every time band. Switch to the east and look at hours 7–24. The new forecast missed by 114.6 MW on average, up from 107.8 MW. If that’s when you checked the forecast, you had a good reason to prefer the old one.</p>
+  <p>In the west, average error fell by 10.6%. The update did better in every time band. Switch to the east and look at hours 7–24. The new forecast missed by 114.6 MW on average, up from 107.8 MW. For someone planning 7 to 24 hours ahead in eastern Denmark, the previous forecast was more accurate on average.</p>
 
   <h2>How much weather did I see?</h2>
   <p>I counted the timestamps on the observations. Those 12,000 comparisons covered <strong>403 distinct hours</strong> in each region. On average, I’d used each hour nearly 30 times. Even two different hours can belong to the same storm.</p>
 
-  <p>Before the trial I’d set a minimum of 327 complete pairs, enough to cover 80% of the planned starts. I got 250. That was a check on how often I could make a fair comparison. Even if I’d hit 327, the overlap would still be there.</p>
+  <p>Before the trial I’d set a minimum of 327 complete pairs to cover at least 80% of the planned starts. With 250 pairs I fell short. That threshold measures how often I could make a fair comparison. Reaching it wouldn’t have made the observations independent.</p>
 
   <p>I kept the update as the default and left the old line available. I could get another prediction for six o’clock just by running the model again. To get another six o’clock, I had to wait until tomorrow.</p>
   <p slot="sources">The <a href={source}>review plan</a> and <a href="https://huayuansong.github.io/open-current/data/wind-model-review.json">13 December report</a> cover both Danish regions. Power readings came from Energinet, weather forecasts from ECMWF and DMI via Open-Meteo. The <a href="/work/open-current/#ranges">prediction ranges</a> had a separate test.</p>

@@ -30,7 +30,7 @@ const models=rank('DK2load','dev');
         <span class="cost">{timing(m).warm}</span>
       </label>)}
     </div>
-    <p class="caveat prior">Errors cover June–September. I timed all six series together on four Mac CPU threads. A warm run starts with the model loaded. A dash means no comparable timing.</p>
+    <p class="caveat prior">Errors cover June–September. I timed all six series together using four CPU threads on my Mac. A warm run starts with the model already loaded. A dash means I have no comparable timing.</p>
     <p class="caveat rule" id="rule">The ensemble runs three workers in two Python environments. I fitted its weights on these same forecasts, which gives it an advantage here.</p>
     <div class="pick">
       <p class="hint" aria-live="polite">Select a model to see how it works.</p>
@@ -58,7 +58,7 @@ const models=rank('DK2load','dev');
       <button type="button" class="another">Try another forecast <Icon name="right" size={17}/></button>
     </div>
   </section>
-  <noscript>Turn on JavaScript to make a pick, or use the results linked below.</noscript>
+  <noscript>Enable JavaScript to choose a model, or use the results linked below.</noscript>
 </section>
 <script>
   import '../../visuals/decision';

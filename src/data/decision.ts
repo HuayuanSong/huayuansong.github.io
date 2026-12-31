@@ -14,23 +14,23 @@ export const scenarios: Record<Task, string> = {
   DK1load:'West Denmark · Demand', DK2wind:'East Denmark · Wind'
 };
 export const hints: Record<Exclude<Family, 'frozen'>, string> = {
-  tree_control:'Refit LightGBM on newer data with exactly the original inputs.',
-  ridge:'A linear model with a penalty on large coefficients. Cheap to refit.',
-  lightgbm:'Boosted trees with extra features, including recent weather and generation together.',
-  xgboost:'A second tree implementation, tuned against the same absolute-error objective.',
+  tree_control:'Refit LightGBM on newer data using the original input features.',
+  ridge:'Ridge regression penalizes large coefficients. Refitting all six series took 0.1 seconds on my Mac.',
+  lightgbm:'Boosted trees with additional features that relate recent weather to power generation.',
+  xgboost:'A second boosted tree model, tuned to minimize the same absolute error as LightGBM.',
   chronos_zero:'Use the pretrained Chronos-2 model with local weather forecasts. No fine-tuning.',
   chronos:'Adapt Chronos-2 to Danish power data by training about 1.2 million parameters.',
   ttm:'TinyTimeMixer with 512 hours of history. Keep the backbone frozen and train the prediction head.',
-  ttm_scaled:'The same TinyTimeMixer experiment with scaled inputs. The two versions were tuned separately.',
+  ttm_scaled:'TinyTimeMixer with scaled inputs. I tuned the two versions separately.',
   blend:'I ran three workers in two Python environments. Their forecasts get different weights for hours 1–6, 7–24 and 25–48.'
 };
 export const details: Record<Task, string> = {
-  DK2load:'In June through September, scaling the inputs helped TinyTimeMixer predict eastern demand. In October the unscaled version beat every other candidate.',
-  DK1wind:'Chronos-2 with LoRA had the lowest October error of any single model for western wind. It finished less than a megawatt behind the ensemble. I wouldn’t have guessed that from the summer scores.',
-  DK1solar:'Four candidates beat XGBoost in development. It beat the ensemble in October by about one megawatt, averaged over day and night. A daylight-only test asks a different question.',
-  DK2solar:'I could have stopped after refitting one tree. The gap between that tree and the ensemble was about a tenth of a megawatt. The refit took 13 seconds across all six series.',
-  DK1load:'Ridge took a tenth of a second to fit across all six series. In October it beat both tuned tree models on western demand. Only the ensemble did better.',
-  DK2wind:'The original forecast beat both versions of Chronos-2. Even with the local weather inputs, adapting the pretrained model was only a small improvement over leaving its weights alone.'
+  DK2load:'Scaling the inputs reduced TinyTimeMixer’s error for eastern demand from June through September. In October the unscaled version had the lowest error of all ten candidates.',
+  DK1wind:'For western wind, Chronos-2 with LoRA rose from eighth place in development to second in October. Its error was less than a megawatt above the ensemble’s.',
+  DK1solar:'XGBoost ranked fifth in development and first in October for western solar. Its average error was about one megawatt lower than the ensemble’s, including nighttime hours.',
+  DK2solar:'For eastern solar, the ensemble reduced the refitted LightGBM model’s error by just 0.1 MW. The refit took 13 seconds across all six series.',
+  DK1load:'For western demand, Ridge ranked seventh in development. Only the ensemble had a lower error in October.',
+  DK2wind:'For eastern wind, fine-tuning Chronos-2 reduced its October error by about 2.6 MW. The original forecast still had a lower error than either version.'
 };
 
 type Timed = keyof typeof snapshot.cost;
@@ -86,18 +86,18 @@ export function assess(key:Task, pick:Family) {
   const best=solo[0];
 
   if(pick==='blend')return {
-    heading:'A case for the extra work',
-    text:'The ensemble led '+labelFor(key,best)+' by '+delta(pick,best)+' on the data used to fit its weights. I was willing to maintain three workers for a chance at that gain. I couldn’t assume it would carry over to October.'
+    heading:'What the ensemble gained in validation',
+    text:'The ensemble’s error was '+delta(pick,best)+' lower than '+labelFor(key,best)+'’s on the data I used to fit the weights. Maintaining three workers seemed worthwhile to me, though I couldn’t assume the gain would carry over to October.'
   };
   if(pick==='frozen')return {
-    heading:'What keeping the old forecast buys you',
+    heading:'Keeping the existing model',
     text:(pick===best?'It already had the lowest validation error of any single model.':
-      'Keeping it meant accepting '+delta(pick,best)+' more validation error than '+labelFor(key,best)+'.')+
-      ' You avoid a new fit and a model rollout. I didn’t measure its warm runtime separately.'
+      'Its validation error was '+delta(pick,best)+' higher than that of '+labelFor(key,best)+'.')+
+      ' Keeping it avoids retraining and deployment. I didn’t time its predictions separately.'
   };
   if(pick==='chronos_zero')return {
-    heading:'A shortcut for training',
-    text:'Skipping fine-tuning saves the '+timing('chronos').fit+' I spent adapting Chronos-2. The trade-off was '+delta('chronos',pick)+' more validation error. I didn’t time the zero-shot pass separately, so I can’t claim a speedup at prediction time.'
+    heading:'Skipping fine-tuning',
+    text:'Adapting Chronos-2 took '+timing('chronos').fit+' and reduced validation error by '+delta('chronos',pick)+'. The zero-shot model avoids that training cost. I didn’t time its predictions separately.'
   };
 
   const cost=snapshot.cost[pick];
@@ -107,8 +107,8 @@ export function assess(key:Task, pick:Family) {
     const c=timing(rival);
     return {
       heading:'Why I’d have tried '+names[rival]+' first',
-      text:'Its validation error was '+delta(rival,pick)+' lower than your pick’s. Its final fit took '+c.fit+' versus '+timing(pick).fit+
-        (cost.warmMs===snapshot.cost[rival].warmMs?', with the same '+c.warm+' warm time.':
+      text:'Its validation error was '+delta(rival,pick)+' lower than your model’s. Training took '+c.fit+' versus '+timing(pick).fit+
+        (cost.warmMs===snapshot.cost[rival].warmMs?', with both models taking '+c.warm+' once loaded.':
         ', and a warm forecast took '+c.warm+' versus '+timing(pick).warm+'.')
     };
   }
@@ -119,12 +119,12 @@ export function assess(key:Task, pick:Family) {
         ' for '+(cost.fitSeconds-snapshot.cost[alternative].fitSeconds).toFixed(1)+' extra seconds per fit. You only pay that cost when you retrain.'
       : 'It also had the quickest fit.';
     return {
-      heading:'A strong choice on accuracy',
+      heading:'Why I’d consider this model',
       text:names[pick]+' had the lowest validation error of the seven models I timed. '+tradeoff
     };
   }
   return {
-    heading:'A case for a faster refit',
+    heading:'The trade-off for a faster refit',
     text:'Your validation error was '+delta(pick,leader)+' higher than '+names[leader]+'’s. Fitting took '+
       timing(pick).fit+' instead of '+timing(leader).fit+'. '+
       (cost.warmMs===snapshot.cost[leader].warmMs?'Both produced a warm forecast in '+timing(pick).warm+'.':

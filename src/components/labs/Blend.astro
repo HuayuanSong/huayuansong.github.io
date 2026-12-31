@@ -6,7 +6,7 @@ const names=model.families as (keyof typeof scores)[];
 const models=names.map(name=>modelNames[name]);
 ---
 <figure class="blend">
-  <strong class="fig-name">Which models got a vote?</strong>
+  <strong class="fig-name">How much weight did each model get?</strong>
   <div class="selects">
     <label>Region<select name="region"><option value="DK1">West (DK1)</option><option value="DK2">East (DK2)</option></select></label>
     <label>Target<select name="target"><option value="wind">Wind</option><option value="solar">Solar</option><option value="load">Demand</option></select></label>
@@ -21,7 +21,7 @@ const models=names.map(name=>modelNames[name]);
     </tr>)}</tbody>
     <tfoot><tr><td>Ensemble</td><td>100%</td><td>{scores.blend['1']}</td></tr></tfoot>
   </table>
-  <output>The blend beat the best individual model in this slice.</output>
+  <output>The blend had a lower error than any individual model for these hours.</output>
   <figcaption>Weights were set before the October test. Mean absolute error (MAE) is measured on the October forecasts. Smaller is better. The bars use a common 0–100% scale. Rounded weights can sum to just under or over 100%.</figcaption>
 </figure>
 <script>

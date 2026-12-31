@@ -5,12 +5,12 @@ const colors=['#267a9d','#d86a3d','#50845b','#7255ac','#bc4569'];
 const group=moves.age[0];
 ---
 <Note slug="aarhus">
-  <p>In 2025, 2,252 people moved from Aarhus to Copenhagen. Only 1,361 went the other way. I was looking at a deficit of 891 on that route and a gain of 959 for Aarhus on the very same screen.</p>
-  <p>Both numbers are for moves inside Denmark. Births, deaths and international migration have nothing to do with the difference. It’s all in the other routes.</p>
-  <p>Of the 21,154 moves into Aarhus, 19,793 came from somewhere other than Copenhagen. And of the 20,195 moves out, 17,943 went somewhere else. Take the difference and you get a surplus of 1,850 on those other routes. That’s enough to cover the 891 and leave 959.</p>
+  <p>In 2025, 2,252 people moved from Aarhus to Copenhagen and 1,361 went the other way. How could Aarhus lose 891 residents on that route and still gain 959 through domestic migration?</p>
+  <p>The map covers moves between Danish municipalities. It excludes births, deaths and international migration.</p>
+  <p>Across all routes, I counted 21,154 moves into Aarhus and 20,195 out. Set Copenhagen aside and the remaining municipalities account for 19,793 arrivals and 17,943 departures. That’s a net gain of 1,850, enough to offset the loss of 891 and leave 959.</p>
 
   <h2>Now change the age group</h2>
-  <p>Try switching from ages 18–24 to 25–29. Keep an eye on the balance for Aarhus, then look at what happens to the colors on the map.</p>
+  <p>Switch from ages 18–24 to 25–29. Compare the net change for Aarhus, then see which municipalities share its color.</p>
   <figure id="movement">
     <strong class="fig-name">Who moves to Aarhus?</strong>
     <div role="group" aria-label="Age at move" class="switch">
@@ -34,12 +34,12 @@ const group=moves.age[0];
     <figcaption>Domestic moves in 2025. Each color identifies one group for the selected ages. The colors don’t track the same groups across views. Data © Statistics Denmark, <a href="https://www.statbank.dk/FLY66">FLY66</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © EuroGeographics for the administrative boundaries.</figcaption>
   </figure>
 
-  <p>Aarhus gained 6,901 residents aged 18–24 through domestic moves and lost 2,529 aged 25–29. It’s tempting to tell a story about students arriving for university and leaving when they graduate. These numbers can’t tell me that. They’re counts of moves in a single year. I can’t follow the same people from one age group into the next.</p>
+  <p>Aarhus gained 6,901 residents aged 18–24 through domestic moves and lost 2,529 aged 25–29. Students arriving for university and leaving after graduation would be one plausible explanation. But these are counts of moves in a single year. I can’t follow those students from one age group into the next.</p>
 
-  <h2>When it makes sense to throw away direction</h2>
-  <p>For the balance, 2,252 minus 1,361 was the calculation I needed. For the map, I added them. The 3,613 moves between Aarhus and Copenhagen measure the strength of the connection. Two towns could exchange thousands of people and have a net balance of zero. I’d lose that connection entirely if I used net moves.</p>
-  <p>I made a network with one node per municipality, plus Christiansø. The weight on each connection is the number of moves in both directions. I used the Louvain algorithm to find groups with more movement inside them than you’d expect from how much each place moves overall.</p>
-  <p>I never told it which towns share a border. That’s the bit I like about this map. Much of the geography comes back anyway.</p>
+  <h2>When to add the two directions</h2>
+  <p>For the net change in Aarhus, I subtracted departures from arrivals. To measure the strength of the connection with Copenhagen, I added them. That gives the route a weight of 3,613. Two municipalities could exchange thousands of residents and still have a net change of zero.</p>
+  <p>I built a network with one node per municipality, plus Christiansø. I used the Louvain algorithm to find groups with more moves within them than you’d expect from the total number of moves involving each municipality.</p>
+  <p>What I find most interesting about this map is how often neighboring municipalities share a color. I never told the algorithm which ones share a border.</p>
   <p slot="sources">The <a href="https://github.com/HuayuanSong/denmark-in-motion/blob/c2a7f55/dist/data/2025.json">2025 counts and group assignments</a> are part of the published snapshot. The <a href="https://github.com/HuayuanSong/denmark-in-motion/blob/c2a7f55/README.md#sources-and-licences">source notes</a> cover geography and reuse.</p>
 </Note>
 <script define:vars={{colors}}>

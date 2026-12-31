@@ -14,7 +14,7 @@
     timing.querySelector('b')!.textContent=seconds.toFixed(1)+' s';
     const speed=Math.max(.9,Math.min(1.1,seconds/30));
     const pause=(30-seconds/speed)/4;
-    const message=pause>.350001?'Expand the script. Too much silence.':pause<-.000001?'Shorten the script. Too fast to fit.':
+    const message=pause>.350001?'Expand the script to reduce the silence.':pause<-.000001?'Shorten the script. Even at 1.10× speed, the narration runs over 30 seconds.':
       'Fits at '+speed.toFixed(2)+'× speed'+(pause>.00001?' with '+pause.toFixed(2)+' s extra per scene.':'.');
     timing.querySelector('output')!.textContent=message;
   };

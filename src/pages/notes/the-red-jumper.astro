@@ -2,13 +2,13 @@
 import Note from '../../layouts/Note.astro';
 const pages = [
   ["Finn on a snow-covered path wearing a red knitted jumper.", "The reference. I didn’t ask for a red jumper."],
-  ["Finn kneeling beside a frozen brook, with a stump and a pinecone.", "The brook, the stump and the pinecone all make it in."],
+  ["Finn kneeling beside a frozen brook, with a stump and a pinecone.", "Finn kneels beside the brook. The stump and pinecone are new."],
   ["Finn standing next to a frosty leaf, facing forward.", "Compare the pose with page one. Even the raised paw is back."],
   ["Finn lifting the leaf with his nose.", "A different pose, and a slightly different collar."],
 ];
 ---
 <Note slug="the-red-jumper">
-  <p>My entire prompt was “A little red fox looks for a lullaby in the snowy woods.” Somewhere between that sentence and the first illustration, Finn got a red jumper. Now I had to keep him in it.</p>
+  <p>My entire prompt was “A little red fox looks for a lullaby in the snowy woods.” The first illustration gave Finn a red jumper. Now I had to keep him in it.</p>
 
   <p>Storybell makes a separate picture for each page. I wanted the fox to walk over to a frozen brook, find a leaf and warm it with his nose. I also wanted a child turning the page to recognize him straight away.</p>
   <figure id="book">
@@ -32,7 +32,7 @@ const pages = [
   <h2>Every page looks back at page one</h2>
   <p>Qwen3 writes the story, describes the character and gives each scene its own art direction. FLUX.2 klein paints the first page at 768 by 672 pixels. I keep a smaller copy, 512 by 448, and pass that image into every later generation alongside the new scene description. Each page also gets a different random seed.</p>
 
-  <p>Why keep going back to the first image? Imagine that on page two the model gives Finn a scarf. If page three uses page two as its reference, that scarf has a chance to become part of the outfit. With one fixed reference, a stray detail has fewer ways to travel through the book.</p>
+  <p>Why use the first image every time? Imagine the model adds a scarf on page two. If I pass that picture to page three, the scarf could become part of Finn’s outfit for the rest of the book. Returning to page one limits how far a stray detail can travel.</p>
 
   <h2>Look at his front paw</h2>
   <p>Switch to page three. Finn has found a frosty leaf. He’s also standing almost exactly as he did on the path, right down to the raised paw. On page four he finally puts his nose to the leaf. Now look at his collar.</p>
@@ -41,7 +41,7 @@ const pages = [
 
   <p>I’d draw each scene twice, once with the whole first page as a reference and once with a crop of Finn’s face and jumper. I’d keep the prompt and seed fixed for each pair and repeat the comparison across several books.</p>
 
-  <p>For this one I’d have two questions. Can I still pick Finn out on every page? And does he get to put his paw down?</p>
+  <p>For Finn, I’d ask two questions. Can I still recognize him on every page? And does he get to put his paw down?</p>
   <p slot="sources">The four pictures come from <em>The Little Red Fox and the Snowy Lullaby</em>. The <a href="https://github.com/HuayuanSong/storybell/blob/843244e/illustrator.py">illustration code</a> uses the full first page. The crop is an experiment I haven’t run yet.</p>
 </Note>
 <script>

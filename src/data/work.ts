@@ -18,19 +18,19 @@ export const projects = [
 
 export const notes = [
   { slug:"would-you-ship-it", title:"Would you have shipped this model?", area:"Open Current", minutes:4, image:"picks.svg", project:"open-current", interactive:true,
-    summary:"Choose a power forecast using the same ten candidates I tested. Open October’s results, compare your pick with mine and see what it cost to run." },
+    summary:"Choose among ten forecasting models using the accuracy and runtime figures I had. Then see how your choice performed in October." },
   { slug:"missing-tooth", title:"A missing tooth at 97.64% accuracy", area:"3D tooth segmentation", minutes:2, image:"teeth.jpg", project:"teeth", interactive:true,
-    summary:"I put 3,879 mistakes into an annotated scan. Move them around the jaw and see what happens to one small tooth." },
+    summary:"I deliberately mislabeled 3,879 vertices on a dental scan. Move the errors around the jaw and see what happens to one tooth." },
   { slug:"eight-extra-syllables", title:"Three lines, eight syllables too many", area:"HaiKool", minutes:3, image:"lighthouse.svg", project:"haikool", interactive:true,
-    summary:"A three-line poem passed my first check. I went back to the old writer and tried the same four scenes with both versions." },
+    summary:"My first check counted lines. It missed eight extra syllables. I ran both versions of HaiKool on the same four scenes." },
   { slug:"one-weigh-in", title:"When would you weigh the fish?", area:"Fjord Salmon Lab", minutes:2, image:"fjord.jpg", project:"fjord", interactive:true,
     summary:"I fitted three growth curves to the same final weight. You get one more measurement to tell them apart." },
   { slug:"forecasting-on-a-cpu", title:"The 13-second baseline", area:"Open Current", minutes:2, image:"wind.svg", project:"open-current",
-    summary:"How much did the new models actually buy me? It depends which forecast I put in the other column." },
+    summary:"How much did the new models improve my forecast? The answer changed when I refitted LightGBM with the original features." },
   { slug:"aarhus", title:"How did Aarhus gain 959 residents?", area:"Denmark in Motion", minutes:2, image:"map.svg", project:"migration",
-    summary:"Follow one route, then change the age group and watch the map of Denmark reorganize itself." },
+    summary:"Follow the route between Aarhus and Copenhagen, then change the age group to see which municipalities cluster together." },
   { slug:"the-red-jumper", title:"Keeping the fox in the same red jumper", area:"Storybell", minutes:2, image:"p1.webp", project:"storybell",
-    summary:"I wanted Finn to keep his red jumper from page one. On page three he struck the same pose, too." },
+    summary:"I used the first illustration to keep Finn’s jumper consistent. By page three, he was repeating the pose, too." },
   { slug:"wind-forecast", title:"12,000 errors, 403 hours of weather", area:"Open Current", minutes:2, image:"ranges.svg", project:"open-current",
     summary:"The new wind forecast cut error by 10.6% in western Denmark. Was that enough to retire the old one? I counted how often I’d scored the same hour." }
 ];

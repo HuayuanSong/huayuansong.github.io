@@ -6,14 +6,14 @@ const accuracy = (100 * (1 - errors / arch.total)).toFixed(2);
 const recall = (100 * arch.outside.length / errors).toFixed(1);
 ---
 <Note slug="missing-tooth">
-  <p>I can make a tooth disappear from a labelled scan without moving the accuracy score by a single decimal place.</p>
-  <p>I went back to one of the upper jaws from my 3D segmentation project at DTU. It has 164,345 vertices. Each comes with a label for gum or one of fourteen teeth. For this little experiment I started with the reference labels and deliberately got 3,879 of them wrong.</p>
-  <p>Why exactly 3,879? That’s how many vertices belong to the small tooth just to the right of centre in this view.</p>
+  <p>I can make a tooth disappear from a labeled scan without changing the overall accuracy.</p>
+  <p>I went back to one of the upper jaws from my 3D segmentation project at DTU. It has 164,345 vertices. Each comes with a label for gum or one of fourteen teeth. Starting from those reference labels, I deliberately mislabeled 3,879 vertices.</p>
+  <p>Why exactly 3,879? That’s how many vertices belong to the small tooth just to the right of center in this view.</p>
   <figure class="arch">
     <strong class="fig-name">Move the mistakes onto one tooth</strong>
     <div class="experiment">
       <div class="projection">
-        <img src="/art/arch.svg" width={arch.width} height={arch.height} alt="The upper arch seen from above. Tooth 12 is just right of centre at the front."/>
+        <img src="/art/arch.svg" width={arch.width} height={arch.height} alt="The upper arch seen from above. Tooth 12 is just right of center at the front."/>
         <canvas aria-hidden="true" width={arch.width*2} height={arch.height*2}></canvas>
       </div>
       <dl>
@@ -24,16 +24,16 @@ const recall = (100 * arch.outside.length / errors).toFixed(1);
     </div>
     <input aria-label="Move errors from other teeth to tooth 12" type="range" min="0" max={arch.outside.length} value="0" />
     <div class="ends"><button data-end="min">Spread out</button><button data-end="max">All on tooth 12</button></div>
-    <figcaption>Blue shows the reference tooth vertices. Orange marks vertices I relabelled as gum. Some dots overlap in this overhead view. I counted every vertex on the 3D surface, including the gum, for overall accuracy.</figcaption>
+    <figcaption>Blue shows the reference tooth vertices. Orange marks vertices I relabeled as gum. Some dots overlap in this overhead view. I counted every vertex on the 3D surface, including the gum, for overall accuracy.</figcaption>
   </figure>
-  <h2>One right answer for every wrong one</h2>
-  <p>At the left end I picked tooth vertices at random, without replacement. Of the 3,879 mistakes, 186 landed on tooth 12. That left 3,693 of its vertices correctly labelled. Divide by 3,879 and you get 95.2% recall for that tooth.</p>
-  <p>Each time I take a correct label away from tooth 12, I give one back somewhere else. At the far right, every vertex on that tooth is labelled gum. If I asked for the points belonging to number 12, I’d get an empty list.</p>
-  <p>The geometry never changes. You can still see that little tooth in the <a href="/work/teeth/">rotating scan</a>. All I changed was which vertices the program thinks belong to it.</p>
+  <h2>How the score stays fixed</h2>
+  <p>The slider starts with 3,879 tooth vertices sampled at random without replacement. Of those, 186 belong to tooth 12. That leaves 3,693 of its 3,879 vertices correctly labeled, or 95.2% recall.</p>
+  <p>For every vertex I mislabel on tooth 12, I correct one on another tooth. At the far right, every vertex on that tooth is labeled as gum. If I asked for the points belonging to number 12, I’d get an empty list.</p>
+  <p>The tooth is still visible in the <a href="/work/teeth/">rotating scan</a>. I’ve changed only the labels.</p>
   <h2>What I’d put next to the score</h2>
-  <p>I’d list the recall for each tooth present in the reference and open the worst one first. Then I’d check what the model had included by mistake. I could give every vertex in the jaw the label 12 and get perfect recall for that tooth. Precision would be just 2.36%.</p>
-  <p>Both masks here are mistakes I made on purpose. The 97.64% tells you nothing about how well MeshSegNet performed on the course project.</p>
-  <p slot="sources">I used one annotated upper arch from <a href="https://arxiv.org/abs/2305.18277">3DTeethSeg’22</a> in the <a href="https://github.com/HuayuanSong/TeethSegFront/tree/7c24a5866ca7ca63c2ebda6b6735adb9b350cf1c">project repository</a>. The diagram uses a fixed random seed. There’s no model inference or clinical assessment here.</p>
+  <p>I’d report recall for each tooth in the reference and inspect the one with the lowest recall first. Then I’d check precision to see which other vertices the model had included by mistake. I could give every vertex in the jaw the label 12 and get perfect recall for that tooth. Precision would be just 2.36%.</p>
+  <p>I introduced these errors to test the metric. The 97.64% figure describes the labels I altered. I didn’t run MeshSegNet for this demonstration.</p>
+  <p slot="sources">I used one annotated upper arch from <a href="https://arxiv.org/abs/2305.18277">3DTeethSeg’22</a> in the <a href="https://github.com/HuayuanSong/TeethSegFront/tree/7c24a5866ca7ca63c2ebda6b6735adb9b350cf1c">project repository</a>. I used a fixed random seed to choose the vertices. This example is for teaching segmentation metrics.</p>
 </Note>
 <script>
   import data from '../../data/arch.json';

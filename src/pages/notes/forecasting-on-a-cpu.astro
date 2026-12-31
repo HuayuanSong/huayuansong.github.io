@@ -4,25 +4,25 @@ import Baseline from '../../components/Baseline.astro';
 const lab='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/forecasting/v2/';
 ---
 <Note slug="forecasting-on-a-cpu">
-  <p>The most useful job I ran on my Mac took 13 seconds. It trained a set of trees I already knew how to train, using columns I already had.</p>
-  <p>I was trying to improve the two-day power forecast for Denmark. By then I had several months of new readings, some new ideas for weather features and two pretrained time series models to try. I also had the old models saved to disk.</p>
-  <p>It would have been easy to score the old system against the new one and give the new models the credit. They’d also had the benefit of a summer’s worth of extra data.</p>
-  <h2>What could I have done for 13 seconds?</h2>
-  <p>I went back to the original input columns and fitted LightGBM on the updated training set. I tried two tree sizes on earlier months. The final fit across both regions and all three targets took 13.1 seconds on four CPU threads. That timing leaves out choosing the settings and preparing the data.</p>
-  <p>Now I had two useful comparisons. The frozen forecast told me what I’d gain by replacing the system I had. The fresh tree told me what I’d gain over a cheap update I could have made with the code I already had.</p>
+  <p>It took 13 seconds on my Mac to refit LightGBM with newer data and the same features I’d used in the original forecast. That short run changed how I read the results.</p>
+  <p>I was working on Denmark’s two-day power forecast. I had several months of new readings, more ways to use the weather data and two pretrained time series models to try. I still had the original models on disk.</p>
+  <p>A direct comparison with the original system would have been easy to run and hard to interpret. How much credit should the new models get for a summer’s worth of extra training data?</p>
+  <h2>What was the low-cost alternative?</h2>
+  <p>I tried two tree sizes on earlier months, then fitted the selected configuration on the updated training set. The final fit across both regions and all three targets took 13.1 seconds on four CPU threads. That figure excludes data preparation and tuning.</p>
+  <p>Comparing the ensemble with the original models told me how much I’d gain by replacing the existing system. I was more interested in how much of that gain I could get just by refitting LightGBM.</p>
   <p>If you’d like to <a href="/notes/would-you-ship-it/">pick a model yourself</a>, you can do that before opening the October numbers.</p>
   <details>
     <summary>See how the choice of baseline changed the October results</summary>
     <div class="prose">
-      <p>For solar in eastern Denmark I could put <strong>28.7%</strong> or <strong>0.3%</strong> in the headline. I wouldn’t have to change a single prediction.</p>
+      <p>For solar in eastern Denmark, I could put <strong>28.7%</strong> or <strong>0.3%</strong> in the headline. I wouldn’t have to change a single prediction.</p>
       <Baseline/>
-      <p>The frozen forecast missed by 44.38 MW on average. The fresh tree missed by 31.74 MW. The ensemble got that down to 31.63 MW. A tenth of a megawatt is a much smaller prize for maintaining two neural model libraries.</p>
-      <p>For eastern demand the fresh tree barely moved the starting point. The gap between it and the ensemble was still 6.73 MW. I’d have made a poor decision about demand if I’d stopped at the solar result.</p>
+      <p>The original forecast missed by 44.38 MW on average. The refitted tree reduced that to 31.74 MW and the ensemble to 31.63 MW. For this forecast, I’d have to weigh a gain of about a tenth of a megawatt against the work of maintaining two neural model libraries.</p>
+      <p>The same comparison for electricity demand in eastern Denmark gave a different answer. The ensemble reduced the refitted tree’s error by 6.73 MW. I’d have missed that gain if I’d based the decision on solar alone.</p>
     </div>
   </details>
-  <h2>What I still can’t put a number on</h2>
-  <p>How much was the extra summer of data worth on its own? I can’t tell from this run. For eastern solar the frozen forecast averaged a tree and a neural network. My quick update used a tree alone. I’d changed two things at once.</p>
-  <p>To isolate the training dates I’d take the original recipe, right down to the half-and-half weights, and fit both components again with the later cutoff. I’d keep the settings fixed and score the two versions on the same hours. I’d want that comparison before putting a percentage on the extra data.</p>
+  <h2>How much did the extra data help?</h2>
+  <p>I can’t isolate the effect of the extra summer from this experiment. For eastern solar, the original forecast averaged a tree and a neural network. My update used a tree alone. I’d changed the model and the training period at the same time.</p>
+  <p>I’d refit both original models with the later cutoff, keep the same settings and 50/50 weights, then score both versions on the same hours. That’s the comparison I’d want before putting a percentage on the value of the extra data.</p>
   <p slot="sources">The <a href={lab+'frozen_baseline.py'}>original forecasts</a>, <a href={lab+'trees.py'}>tree settings</a>, <a href={lab+'tree_control_final_runtime.json'}>timings</a> and <a href={lab+'holdout_metrics.csv'}>October errors</a> are in the Open Current archive. The two-day forecasts overlap, with 13 complete start dates per region.</p>
 </Note>
 <style>

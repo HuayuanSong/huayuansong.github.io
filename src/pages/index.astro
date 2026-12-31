@@ -12,7 +12,7 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
       <div class="intro-copy">
         <p class="role">Senior Data Scientist <span>·</span> Copenhagen, DK</p>
         <h1>Huayuan <em>Song</em></h1>
-        <p class="bio">I work on subscriber retention at <a href="https://www.subsets.com/">Subsets</a>. After hours, I try to forecast Danish wind power and keep a storybook fox in the same red jumper.</p>
+        <p class="bio">I work on subscriber retention at <a href="https://www.subsets.com/">Subsets</a>. After hours, I forecast Danish wind power and try to keep a storybook fox in the same red jumper.</p>
         <div class="intro-links">
           <a href="/media/huayuan-song.mp4" class="watch" data-film="Huayuan Song · Selected work"><Icon name="play" size={19}/>Watch reel <span>1:20</span></a>
           <a href="#projects" class="text-link">Explore projects <Icon name="down" size={17}/></a>
@@ -37,7 +37,7 @@ const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.projec
     <section id="about">
       <div>
         <h2>About me</h2>
-        <p>I studied human-centered AI at the Technical University of Denmark. During my time at DMI I worked with climate data. A few years and two jobs in hearing technology later, I’m back to checking the weather for a side project.</p>
+        <p>I studied human-centered AI at the Technical University of Denmark. At the Danish Meteorological Institute, I worked on climate data visualization. Two jobs in hearing technology later, I’m back to checking the weather, this time to forecast wind power.</p>
         <a class="text-link" href={linkedin}>Get in touch on LinkedIn <Icon name="external" size={17}/></a>
       </div>
       <ol>{jobs.map(([date,place,detail])=><li><span>{date}</span><div><h3>{place}</h3><p>{detail}</p></div></li>)}</ol>

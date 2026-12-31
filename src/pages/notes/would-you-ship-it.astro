@@ -5,23 +5,23 @@ const source='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/
 ---
 <Note slug="would-you-ship-it">
   <Fragment slot="title">Would you have shipped <em>this model?</em></Fragment>
-  <p>At 08:47 UTC on 27 October 2026, I saved my picks for Open Current’s Danish power forecasts. By 08:50 I had the test scores. Here’s what I knew before I ran that last command.</p>
+  <p>At 08:47 UTC on 27 October 2026, I saved my model choices for Open Current’s Danish power forecasts. By 08:50 I had the test scores. Here’s what I knew at 08:47.</p>
   <Decision/>
   <div id="after-pick" class="prose" hidden>
     <h2>What changed across all ten candidates?</h2>
     <p data-finding></p>
-    <p>I picked <a href="/work/open-current/#weights">the ensemble</a> for all six forecasts. It had the lowest error in October on four. XGBoost beat it on western solar, and TinyTimeMixer beat it on eastern demand. I shipped the choices I’d saved at 08:47.</p>
+    <p>I chose <a href="/work/open-current/#weights">the ensemble</a> for all six tasks. It had the lowest October error on four. XGBoost did better on solar in western Denmark and TinyTimeMixer on demand in the east. I deployed the choices I’d saved at 08:47.</p>
 
-    <h2>Would I have been able to run your pick?</h2>
-    <p>In a trial run I saved the Chronos adapter, reloaded it and gave it the same inputs. I got different numbers back. I’d let the model run in different modes. I now put it in evaluation mode explicitly and check the reloaded forecast against the one in memory.</p>
-    <p>Four training windows per update took about 2.7 seconds a step and the process peaked near 4.7 GB. I cut the batch to two windows. For the scaled TinyTimeMixer run I could save myself some work by caching the output of the part of the network I’d frozen. I checked it against a regular forward pass.</p>
-    <p>Even the slowest warm run in my table took less than half a second. I could live with that. Once I started running the job twice an hour, I got to see <a href="/work/open-current/#workers">what else took time in 699 GitHub Actions runs</a>.</p>
+    <h2>Could I run your model every half hour?</h2>
+    <p>Before I could schedule a forecast, I needed to reproduce it. In a trial run, Chronos gave me different predictions for the same inputs after I reloaded the adapter. One run used training mode and the other used evaluation mode. I now set evaluation mode explicitly and compare the reloaded forecast with the one in memory.</p>
+    <p>With four training windows per batch, Chronos took about 2.7 seconds per step and memory use peaked near 4.7 GB. I reduced the batch to two windows. For the scaled TinyTimeMixer run, I cached the output of the frozen backbone and checked it against a regular forward pass.</p>
+    <p>Once the models were in memory, even the slowest forecast I timed took less than half a second. The scheduled job had to load them each time. I measured <a href="/work/open-current/#workers">how long each worker took across 699 saved forecasts</a> on GitHub Actions.</p>
 
-    <h2>What you had to go on</h2>
-    <p>The advice next to <a href="#decision">your pick</a> uses only the June–September errors and my Mac timings. If another model made smaller errors and took no longer to fit or run, I’d try it first. Where a timing was missing, I left it out of that comparison.</p>
+    <h2>How I assessed your choice</h2>
+    <p>I assessed <a href="#decision">your choice</a> using the June–September errors and the timings from my Mac. If another model had a lower error and took no longer to train or run, I’d try it first. I excluded models with missing timings from that comparison.</p>
     <p>I trained through May to predict June and July, then through July to predict August and September. Each test started at noon UTC with the weather forecast from midnight. I dropped training windows whose 48-hour outcomes crossed the cutoff.</p>
-    <p>I used those summer forecasts twice. First to tune the models, then to fit the ensemble weights. The ensemble had an advantage on that scorecard. October was the first fresh test of the whole decision.</p>
-    <p>Only 13 dates in each region had every input and all 48 outcomes. If I’d switched to XGBoost and TinyTimeMixer on the strength of those results, I’d have used October to pick the models, too.</p>
+    <p>I used those summer forecasts twice, first to tune the models and then to fit the ensemble weights. That gave the ensemble an advantage in the summer comparison. October was my first chance to test the whole decision on new data.</p>
+    <p>Only 13 dates in each region had every input and all 48 outcomes. Switching to XGBoost and TinyTimeMixer based on those results would have made October part of model selection, too.</p>
     <p>I could have made my October scores look better in about five minutes by changing two picks. Finding out whether I’d improved the forecast would have taken another month.</p>
   </div>
   <p slot="sources">The October 2026 experiment is archived. See the <a href={source+'PROTOCOL.md'}>evaluation plan</a>, <a href={source+'IMPLEMENTATION_NOTES.md'}>pilot notes</a>, <a href={source+'chronos_experiment.py'}>reload check</a>, <a href={source+'development_metrics.csv'}>development scores</a>, <a href={source+'final_selection.json'}>saved choices</a>, <a href={source+'evaluation_audit.json'}>evaluation timestamp</a>, <a href={source+'holdout_metrics.csv'}>October results</a>, <a href={source+'RESULTS.md'}>CPU measurements</a> and <a href={new URL('../selected_models.csv',source)}>original models</a>.</p>

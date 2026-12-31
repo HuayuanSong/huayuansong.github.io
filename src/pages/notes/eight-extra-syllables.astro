@@ -6,14 +6,14 @@ const seeds = [...new Set(pairs.map(p=>p.seed))];
 const source = 'https://github.com/HuayuanSong/haikool/blob/';
 ---
 <Note slug="eight-extra-syllables">
-  <p>One of my tests for HaiKool is a poem about a lighthouse. The first version of the app would happily have sent it off to be illustrated.</p>
+  <p>One of my tests for HaiKool is a poem about a lighthouse. It passed the original check and would have gone straight to the illustrator.</p>
   <blockquote>
     <p>A red lighthouse stands alone<br/>
     A white sail meets the blue sky at sunset<br/>
     Silent waves whisper in the dusk</p>
   </blockquote>
-  <p>Count it out and you get 7, 10, 8. I’d asked for 5, 7, 5. As long as the writer gave me three short lines, the app would take them.</p>
-  <p>I kept the lighthouse as a regression test. For this note I also went back and ran both versions of the writer on my Mac. Same quantized Qwen3 model, four short scenes, three runs each.</p>
+  <p>I’d asked for 5–7–5. The poem has 7, 10 and 8 syllables. My check counted lines.</p>
+  <p>I kept the lighthouse as a regression test. Then I gave both versions of the writer four scenes and ran each scene three times on my Mac. Both used the same quantized Qwen3 model.</p>
   <figure class="replays">
     <strong class="fig-name">What each version wrote</strong>
     <label>Scene
@@ -33,16 +33,16 @@ const source = 'https://github.com/HuayuanSong/haikool/blob/';
     </div>
     <figcaption>All 24 saved outputs, including repeats. Orange numbers miss the target for that line. Both versions use the same dictionary here for scoring. Only the newer writer uses it while composing.</figcaption>
   </figure>
-  <p>The original writer hit 5–7–5 once, on the second bicycle run. The new one did it twelve times. It gets to reject a poem that fails the very check I’m scoring it on. Try the bicycle again and look at the last line.</p>
-  <p>I’d take “baker’s smile stays warm” over “Bakery door hangs”. Both have five syllables. Only one makes me want to go inside.</p>
+  <p>The original writer matched 5–7–5 once in twelve runs. The constrained writer matched it all twelve times. That’s expected given the way I scored them. The constrained writer already rejects poems that fail the same dictionary check.</p>
+  <p>Try the second bicycle run, where both versions passed. I’d take “baker’s smile stays warm” over “Bakery door hangs.” Both have five syllables. Only one makes me want to go inside.</p>
   <h2>When is a word finished?</h2>
-  <p>Take the first line of the test poem. By the time I get to “A red lighthouse” I’ve spent four syllables. “Stands” fits. “Alone” would put me two over if I kept going. I can make the writer break the line right after “stands”.</p>
-  <p>There’s an awkward little detail here. I checked how Qwen splits that line up. The token for the start of “lighthouse” is a space and the letter <code>l</code>. The next token is <code>ighthouse</code>. Neither piece is much use to a pronunciation dictionary.</p>
-  <p>So I keep unfinished words around. For every prefix I store the smallest syllable count of a word it could turn into. If even that won’t fit, I can drop that draft and keep another one. I also leave room for a closing word after “the”. The dictionary would be perfectly happy to end a line there.</p>
-  <h2>The bit I’d still like to fix</h2>
-  <p>Look at runs two and three for the lighthouse. I got the very same poem twice. The fox repeats too. There are ten distinct poems among the twelve new outputs. All twelve of the old ones were different.</p>
-  <p>There’s a cheaper test I’d try before changing the model again. Give it a scene ten times and count how many different last lines come back. By the syllable check alone, “Bakery door hangs” is a success.</p>
-  <p slot="sources">The <a href={source+'f90b506/test_meter.py'}>lighthouse test</a> is separate from the 24 generations. I ran the <a href={source+'0d8d115/generation.py'}>original</a> and <a href={source+'f90b506/meter.py'}>constrained</a> writers with the same <a href="https://huggingface.co/OpenVINO/Qwen3-1.7B-int4-ov/tree/6f32d81e9deebeca30bb5490a7176cf4fa8c79e3">4-bit weights</a> and seeds 17, 42 and 91. Each kept its own prompt, decoding rules and retry policy. This small comparison tests the two complete writers. The new writer already checks its output with the <a href="https://github.com/cmusphinx/cmudict">CMUdict</a> rules I used to score it.</p>
+  <p>In the test poem, “A red lighthouse” takes four syllables. “Stands” brings the count to five. If the writer continues with “alone,” it overshoots by two. So I make it break the line after “stands.”</p>
+  <p>Qwen splits “lighthouse” in an unexpected place. In this line, one token contains a space and the letter <code>l</code>. The next contains <code>ighthouse</code>. I need the whole word to look up its pronunciation.</p>
+  <p>For each prefix, I store the lowest syllable count among the words that start with it. If none of those words fit in the line, I discard that draft. I also reserve space for a closing word after “the.” A syllable count alone would let the line end there.</p>
+  <h2>What I’d improve next</h2>
+  <p>The constrained writer produced the same lighthouse poem on runs two and three. The first two fox poems also match. That leaves ten distinct poems in twelve runs. All twelve from the original writer were different.</p>
+  <p>Four scenes are too few to tell me how often the writer repeats itself. I’d start by running each scene ten times and counting the distinct endings. Then I’d read them. By the syllable check alone, “Bakery door hangs” is a success.</p>
+  <p slot="sources">The <a href={source+'f90b506/test_meter.py'}>lighthouse test</a> is separate from the 24 generations. I ran the <a href={source+'0d8d115/generation.py'}>original</a> and <a href={source+'f90b506/meter.py'}>constrained</a> writers with the same <a href="https://huggingface.co/OpenVINO/Qwen3-1.7B-int4-ov/tree/6f32d81e9deebeca30bb5490a7176cf4fa8c79e3">4-bit weights</a> and seeds 17, 42 and 91. Each kept its own prompt, decoding rules and retry policy. This small comparison tests the two complete writers. I scored both with the same <a href="https://github.com/cmusphinx/cmudict">CMUdict</a> pronunciation rules.</p>
 </Note>
 <script>
   const figure = document.querySelector<HTMLElement>('.replays')!;

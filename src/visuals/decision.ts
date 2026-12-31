@@ -69,12 +69,12 @@ function verdict(key:Task,pick:Family,best:Family,mine:Family){
   const score=(m:Family)=>scores[m].test.toFixed(2);
   const gap=Math.abs(scores[mine].test-scores[pick].test).toFixed(2);
   const display=(m:Family)=>m==='ttm'?'Unscaled TinyTimeMixer':m==='ttm_scaled'?'Scaled TinyTimeMixer':labelFor(key,m);
-  const pickText=pick===mine?'We both picked the ensemble. Its October error was '+score(pick)+' MW.':
+  const pickText=pick===mine?'We both chose the ensemble. Its October error was '+score(pick)+' MW.':
     'You chose '+display(pick)+'. Its October error was '+score(pick)+' MW, '+gap+' MW '+
     (scores[pick].test<scores[mine].test?'below':'above')+' my ensemble’s '+score(mine)+' MW.';
   const group=single.checked?' among single models':'';
-  const winner=best===pick?'Your pick had the lowest error'+group+'.':
-    (best===mine?'The ensemble':display(best))+' came first'+group+' at '+score(best)+' MW.';
+  const winner=best===pick?'Your model had the lowest error'+group+'.':
+    (best===mine?'The ensemble':display(best))+' had the lowest error'+group+' at '+score(best)+' MW.';
   return pickText+' '+winner;
 }
 
