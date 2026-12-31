@@ -1,0 +1,89 @@
+---
+import Note from '../../layouts/Note.astro';
+import arch from '../../data/arch.json';
+const errors = arch.fixed.length + arch.outside.length;
+const accuracy = (100 * (1 - errors / arch.total)).toFixed(2);
+const recall = (100 * arch.outside.length / errors).toFixed(1);
+---
+<Note slug="missing-tooth">
+  <p>I can make a tooth disappear from a labelled scan without moving the accuracy score by a single decimal place.</p>
+  <p>I went back to one of the upper jaws from my 3D segmentation project at DTU. It has 164,345 vertices. Each comes with a label for gum or one of fourteen teeth. For this little experiment I started with the reference labels and deliberately got 3,879 of them wrong.</p>
+  <p>Why exactly 3,879? That’s how many vertices belong to the small tooth just to the right of centre in this view.</p>
+  <figure class="arch">
+    <strong class="fig-name">Move the mistakes onto one tooth</strong>
+    <div class="experiment">
+      <div class="projection">
+        <img src="/art/arch.svg" width={arch.width} height={arch.height} alt="The upper arch seen from above. Tooth 12 is just right of centre at the front."/>
+        <canvas aria-hidden="true" width={arch.width*2} height={arch.height*2}></canvas>
+      </div>
+      <dl>
+        <div><dt>Overall accuracy</dt><dd>{accuracy}%</dd></div>
+        <div><dt>Tooth 12 recall</dt><dd data-recall>{recall}%</dd></div>
+        <div><dt>Errors on tooth 12</dt><dd data-errors>{arch.fixed.length}</dd></div>
+      </dl>
+    </div>
+    <input aria-label="Move errors from other teeth to tooth 12" type="range" min="0" max={arch.outside.length} value="0" />
+    <div class="ends"><button data-end="min">Spread out</button><button data-end="max">All on tooth 12</button></div>
+    <figcaption>Blue shows the reference tooth vertices. Orange marks vertices I relabelled as gum. Some dots overlap in this overhead view. I counted every vertex on the 3D surface, including the gum, for overall accuracy.</figcaption>
+  </figure>
+  <h2>One right answer for every wrong one</h2>
+  <p>At the left end I picked tooth vertices at random, without replacement. Of the 3,879 mistakes, 186 landed on tooth 12. That left 3,693 of its vertices correctly labelled. Divide by 3,879 and you get 95.2% recall for that tooth.</p>
+  <p>Each time I take a correct label away from tooth 12, I give one back somewhere else. At the far right, every vertex on that tooth is labelled gum. If I asked for the points belonging to number 12, I’d get an empty list.</p>
+  <p>The geometry never changes. You can still see that little tooth in the <a href="/work/teeth/">rotating scan</a>. All I changed was which vertices the program thinks belong to it.</p>
+  <h2>What I’d put next to the score</h2>
+  <p>I’d list the recall for each tooth present in the reference and open the worst one first. Then I’d check what the model had included by mistake. I could give every vertex in the jaw the label 12 and get perfect recall for that tooth. Precision would be just 2.36%.</p>
+  <p>Both masks here are mistakes I made on purpose. The 97.64% tells you nothing about how well MeshSegNet performed on the course project.</p>
+  <p slot="sources">I used one annotated upper arch from <a href="https://arxiv.org/abs/2305.18277">3DTeethSeg’22</a> in the <a href="https://github.com/HuayuanSong/TeethSegFront/tree/7c24a5866ca7ca63c2ebda6b6735adb9b350cf1c">project repository</a>. The diagram uses a fixed random seed. There’s no model inference or clinical assessment here.</p>
+</Note>
+<script>
+  import data from '../../data/arch.json';
+  const fig = document.querySelector<HTMLElement>('.arch')!;
+  const slider = fig.querySelector('input')!;
+  const canvas = fig.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(2, 2);
+  const {fixed, outside, inside, width, height} = data;
+  function mark(position:number) {
+    ctx.fillRect(position % width - .42, Math.floor(position/width) - .42, 1.84, 1.84);
+  }
+  function draw() {
+    const moved = Number(slider.value);
+    const missed = fixed.length + moved;
+    const recall = (100 * (outside.length - moved) / (outside.length + fixed.length)).toFixed(1);
+    ctx.clearRect(0,0,width,height);
+    ctx.fillStyle = '#d23d0c';
+    fixed.forEach(mark);
+    for(let i=0; i<outside.length; i++) mark(i<moved ? inside[i] : outside[i]);
+    fig.querySelector('[data-recall]')!.textContent = recall+'%';
+    fig.querySelector('[data-errors]')!.textContent = missed.toLocaleString('en-US');
+    slider.setAttribute('aria-valuetext', missed+' errors on tooth 12, '+recall+'% recall');
+  }
+  slider.oninput = draw;
+  fig.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+    slider.value = button.dataset.end==='min' ? slider.min : slider.max;
+    draw();
+  });
+  draw();
+</script>
+<style>
+  .experiment{display:grid;grid-template-columns:1.75fr 1fr;gap:6%;align-items:center;margin:20px auto 10px}
+  .projection{position:relative}
+  img,canvas{display:block;width:100%;height:auto}
+  canvas{position:absolute;inset:0}
+  dl,dd{margin:0}
+  dl{display:grid;gap:15px}
+  dt{font-size:16px;color:var(--muted)}
+  dd{font-size:clamp(25px,3vw,42px);line-height:1.18;font-weight:550;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  [data-errors]{color:#ac330c}
+  input{display:block;width:100%;accent-color:var(--blue);height:34px;margin:0}
+  .ends{display:flex;justify-content:space-between}
+  button{font-size:16px;font-weight:570;min-height:38px;color:var(--blue)}
+  @media(max-width:680px){
+    .experiment{display:block;margin:10px auto}
+    .projection{max-width:330px;margin:auto}
+    dl{grid-template-columns:repeat(3,1fr);margin:14px 0;gap:10px}
+    dt{font-size:14px;line-height:1.25;min-height:2.5em;text-wrap:balance}
+    dd{font-size:clamp(20px,5.9vw,29px);margin-top:4px}
+    button{font-size:15px}
+  }
+</style>

@@ -1,0 +1,242 @@
+[
+  {
+    "scene": "A red lighthouse at dusk",
+    "seed": 17,
+    "before": {
+      "text": "A red light flares at dusk\nThe sea whispers in quiet shades of blue\nTowers watch over the waves.",
+      "counts": [
+        6,
+        10,
+        7
+      ]
+    },
+    "after": {
+      "text": "A red light flickers\nOver waves that fade to gray\nHorizon softens",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A red lighthouse at dusk",
+    "seed": 42,
+    "before": {
+      "text": "A flicker of orange on the sea\nLight glows through clouds in quiet silence\nNight falls, but the light remains",
+      "counts": [
+        9,
+        9,
+        7
+      ]
+    },
+    "after": {
+      "text": "A red light flares low\nOn waves that break in quiet\nThe sky turns to dusk",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A red lighthouse at dusk",
+    "seed": 91,
+    "before": {
+      "text": "A beam of light cuts through the sky\nThe sea whispers in hues of gold and blue\nThe horizon softens, slowly drawn apart",
+      "counts": [
+        8,
+        10,
+        11
+      ]
+    },
+    "after": {
+      "text": "A red light flares low\nOn waves that break in quiet\nThe sky turns to dusk",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A bicycle in the rain outside a bakery",
+    "seed": 17,
+    "before": {
+      "text": "A wheel spins in rain\nRaindrops paint the window glass\nBakery door stays closed in silence",
+      "counts": [
+        5,
+        7,
+        9
+      ]
+    },
+    "after": {
+      "text": "A wheel spins in rain\nRaindrops drip on the window\nBread crumbs on the floor",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A bicycle in the rain outside a bakery",
+    "seed": 42,
+    "before": {
+      "text": "A wheel turns in rain\nglass raindrops fall on window\nbaker’s smile stays warm",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    },
+    "after": {
+      "text": "A wheel spins in rain\nRaindrops drip on the window\nBakery door hangs",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A bicycle in the rain outside a bakery",
+    "seed": 91,
+    "before": {
+      "text": "A wheel locks in the rain\nglass reflects a world that's gone\nbake sale ends, but the rain continues",
+      "counts": [
+        6,
+        7,
+        9
+      ]
+    },
+    "after": {
+      "text": "A wheel spins in rain\nA drop falls on the window\nGlass glows with silver",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A fox crossing a frozen lake",
+    "seed": 17,
+    "before": {
+      "text": "A fox leaps across the ice\nSnowflakes drift in quiet silence\nThe lake reflects a silent world",
+      "counts": [
+        7,
+        8,
+        8
+      ]
+    },
+    "after": {
+      "text": "A fox steps on ice\nThe lake whispers, soft and still\nReflections ripple",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A fox crossing a frozen lake",
+    "seed": 42,
+    "before": {
+      "text": "A fox steps on the ice\nA ripple spreads through the stillness\nWinter's quiet breath returns",
+      "counts": [
+        6,
+        8,
+        7
+      ]
+    },
+    "after": {
+      "text": "A fox steps on ice\nThe lake whispers, soft and still\nReflections ripple",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A fox crossing a frozen lake",
+    "seed": 91,
+    "before": {
+      "text": "A fox steps on the ice\nA ripple spreads through the stillness\nSnow crumbles under its weight",
+      "counts": [
+        6,
+        8,
+        7
+      ]
+    },
+    "after": {
+      "text": "A fox steps on frost\nThe ice gives way, a whisper\nNight falls in silver",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A ferry leaving Copenhagen in the fog",
+    "seed": 17,
+    "before": {
+      "text": "Fog rolls across the harbor's edge\nSteam rises in quiet, unseen flight\nThe ferry leaves the shore in mist.",
+      "counts": [
+        8,
+        9,
+        8
+      ]
+    },
+    "after": {
+      "text": "The ferry glides out\nThrough fog that clings to the shore\nA quiet sea turns",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A ferry leaving Copenhagen in the fog",
+    "seed": 42,
+    "before": {
+      "text": "Ferry's wake glides through fog\nSilent through the harbor's breath\nNight's soft hand holds the shore.",
+      "counts": [
+        6,
+        7,
+        6
+      ]
+    },
+    "after": {
+      "text": "The ferry glides out\nThrough mist that clings to the shore\nSilent, yet steady",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  },
+  {
+    "scene": "A ferry leaving Copenhagen in the fog",
+    "seed": 91,
+    "before": {
+      "text": "A ferry departs in the fog\nIts hull cuts through the gray, quiet sea\nThe wind whispers a quiet goodbye",
+      "counts": [
+        8,
+        9,
+        9
+      ]
+    },
+    "after": {
+      "text": "The ferry glides out\nThrough fog that clings to the shore\nA quiet world turns",
+      "counts": [
+        5,
+        7,
+        5
+      ]
+    }
+  }
+]

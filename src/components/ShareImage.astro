@@ -9,7 +9,7 @@ interface Props { card:Share }
 const {card}=Astro.props;
 const home=card.route==='/';
 const note=card.kind==='Field note';
-const title=card.accent?card.title.slice(0,-card.accent.length).trimEnd():card.title;
+const title=(card.accent?card.title.slice(0,-card.accent.length).trimEnd():card.title).replace(/(\d)-(?=[a-z])/g,'$1‑');
 const compact=card.title.length>=13;
 const source=sharePath(card.route).split('/').pop();
 ---

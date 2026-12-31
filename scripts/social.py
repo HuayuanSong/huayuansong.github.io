@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 
 url = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4396').rstrip('/')
 out = Path(__file__).resolve().parents[1] / 'public/share'
+requested = set(sys.argv[2:])
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel=os.getenv('BROWSER_CHANNEL') or None)
@@ -18,11 +19,14 @@ with sync_playwright() as pw:
     for card in images:
         name = card.get_attribute('data-image')
         assert name and Path(name).name == name and name.endswith('.jpg')
+        if requested and name not in requested:
+            continue
         bounds = card.bounding_box()
         assert bounds['width'] == 1200 and bounds['height'] == 630
         assert card.locator('.copy').evaluate('el => el.scrollWidth <= el.clientWidth && el.offsetHeight <= 630'), name
         pending[name] = card.screenshot(type='jpeg', quality=93, animations='disabled')
         print(name)
+    assert not requested.difference(pending), requested.difference(pending)
     browser.close()
 
 for filename, data in pending.items():

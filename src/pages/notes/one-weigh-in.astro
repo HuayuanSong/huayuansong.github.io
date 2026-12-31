@@ -1,0 +1,82 @@
+---
+import Note from '../../layouts/Note.astro';
+import {curves,peak} from '../../data/curves.json';
+const labels=['Temperature','Gompertz','von Bertalanffy'];
+const colors=['#2348dd','#a73513','#00715e'];
+const line=(values:number[])=>values.map((v,i)=>(i?'L':'M')+i*2+' '+(240-v*.094).toFixed(2)).join('');
+---
+<Note slug="one-weigh-in">
+  <p>Suppose I tell you the average salmon in my simulation weighed 150 grams at the start of the year and just under two and a half kilos at the end. You get one more weigh-in. Which day would you pick?</p>
+  <p>I tried this with the three growth curves in Fjord. I used the temperature model to give me the last weight, then adjusted one number in each of the other two curves until all three agreed on day 365.</p>
+  <figure class="growth">
+    <strong class="fig-name">Choose a day to weigh the fish</strong>
+    <div class="values"><b>Day 365</b><span>Gap between extremes <strong>0 g</strong></span></div>
+    <svg viewBox="-7 -7 744 254" role="img" aria-label="Mean weight over a year. Three rising curves begin and end together and diverge in between.">
+      {[500,1000,1500,2000,2500].map(w=><line y1={240-w*.094} y2={240-w*.094} x2="730" stroke="#d2d6dc"/>)}
+      {curves.map((c,i)=><path d={line(c.series)} stroke={colors[i]} stroke-width="3" stroke-dasharray={['none','9 5','3 4'][i]} fill="none"/>)}
+      <line class="mark" x1="730" x2="730" y1="0" y2="240" stroke="#343a4b" stroke-dasharray="4 3" stroke-width="1.5"/>
+      {curves.map((c,i)=><circle cx="730" cy={240-c.series[365]*.094} r="6" fill={colors[i]} stroke="#fff" stroke-width="1.5"/>)}
+    </svg>
+    <input type="range" min="0" max="365" value="365" aria-label="Day of the extra weigh-in"/>
+    <div class="steps">{[0,90,180,270,365].map(day=><button data-day={day}>{day}</button>)}</div>
+    <dl>{curves.map((c,i)=><div style={{color:colors[i]}}><dt>{labels[i]}</dt><dd>{c.series[365].toFixed(1)} g</dd></div>)}</dl>
+    <button class="best" data-day={peak}>Show the widest gap</button>
+    <figcaption>Mean weight in grams. Grid lines are 500 g apart. The gap is the heaviest prediction minus the lightest, calculated before rounding. All three series are simulated.</figcaption>
+  </figure>
+  <h2>I’d pick day 131</h2>
+  <p>The temperature model puts the fish at 594 g that day. The von Bertalanffy curve puts it at 780 g. The gap is 186 g, nearly a third of the smaller estimate. By the end of the year it’s under a gram.</p>
+  <p>I used Fjord’s calm scenario. The temperature curve adds a little to the cube root of the weight each day. The size of that increment depends on the water temperature. The two other curves in this version of Fjord work towards a fixed 6.5 kg limit. They have no idea when summer starts.</p>
+  <h2>Where the perfect fit came from</h2>
+  <p>I gave the other two curves the answer. Starting with a growth multiplier between zero and two, I tried the midpoint. If the fish ended up too heavy, I kept the lower half of the interval. Too light, I kept the upper half. I ran that bisection separately for each curve.</p>
+  <p>The multipliers came out to {curves[1].rate.toFixed(5)} for Gompertz and {curves[2].rate.toFixed(5)} for von Bertalanffy. Scoring the models on day 365 after doing that would give me a very satisfying zero and tell me next to nothing.</p>
+  <p>There’s a catch with my choice of day, too. I went looking for the biggest gap between the extremes. If you only wanted to tell the temperature model and Gompertz apart, try day 259. They’re about 93 grams apart there, compared with 53 on day 131.</p>
+  <p slot="sources">This is a numerical exercise using the <a href="https://github.com/HuayuanSong/fjord-salmon-lab/blob/2dd0161/dist/model.mjs">Fjord simulation</a> with illustrative parameters. The reference series is synthetic. I kept its daily inputs fixed and changed only the growth law and its multiplier. No farm observations went into the fit.</p>
+</Note>
+<script>
+  import {curves} from '../../data/curves.json';
+  const fig=document.querySelector<HTMLElement>('.growth')!;
+  const slider=fig.querySelector('input')!;
+  const line=fig.querySelector('.mark')!;
+  const dots=fig.querySelectorAll('circle');
+  const weights=fig.querySelectorAll('dd');
+  function weigh() {
+    const i=Number(slider.value);
+    const values=curves.map(c=>c.series[i]);
+    const gap=Math.max(...values)-Math.min(...values);
+    fig.querySelector('.values b')!.textContent='Day '+i;
+    fig.querySelector('.values strong')!.textContent=gap.toFixed(0)+' g';
+    for (const attr of ['x1','x2']) line.setAttribute(attr,String(i*2));
+    values.forEach((value,k)=>{
+      dots[k].setAttribute('cx',String(i*2));
+      dots[k].setAttribute('cy',String(240-value*.094));
+      weights[k].textContent=value.toFixed(1)+' g';
+    });
+    slider.setAttribute('aria-valuetext','Day '+i+', gap '+gap.toFixed(0)+' grams');
+  }
+  slider.oninput=weigh;
+  fig.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+    slider.value=button.dataset.day!;
+    weigh();
+  });
+  weigh();
+</script>
+<style>
+  .values,.steps{display:flex;justify-content:space-between;align-items:center;font-size:16px;flex-wrap:wrap;gap:4px 12px}
+  .values{margin:22px 0 16px}
+  .values strong{margin-left:5px}
+  .growth{font-variant-numeric:tabular-nums}
+  svg{display:block;width:100%;overflow:visible}
+  input{display:block;width:100%;height:34px;accent-color:var(--blue);margin:0}
+  button{min-height:38px;font-size:16px;font-weight:580;color:var(--blue)}
+  .steps button{min-width:32px;color:var(--muted);font-weight:500}
+  dl{display:flex;justify-content:space-between;gap:14px;margin:18px 0 12px}
+  dt{font-size:16px;font-weight:550}
+  dd{font-size:clamp(21px,2.4vw,31px);letter-spacing:-.045em;line-height:1.36;margin:0;font-weight:570}
+  .best{text-decoration:underline;text-underline-offset:5px}
+  @media(max-width:560px){
+    .values{align-items:flex-start;flex-direction:column}
+    dl{display:grid;grid-template-columns:1fr;gap:6px}
+    dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    dd{font-size:20px;white-space:nowrap}
+  }
+</style>

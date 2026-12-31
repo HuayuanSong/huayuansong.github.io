@@ -5,9 +5,7 @@ import {notes,projects,github} from '../data/work';
 import '../styles/notes.css';
 interface Props { slug:string }
 const note=notes.find(n=>n.slug===Astro.props.slug)!;
-const series=notes.filter(n=>n.project===note.project);
-const readingList=series.length>1 ? series : notes;
-const related=readingList[(readingList.indexOf(note)+1)%readingList.length];
+const related=notes[(notes.indexOf(note)+1)%notes.length];
 const project=projects.find(p=>p.id===note.project)!;
 ---
 <Base title={note.title} description={note.summary}>
@@ -23,7 +21,7 @@ const project=projects.find(p=>p.id===note.project)!;
       <div class="more">
         <a href={'/work/'+project.id+'/'}>Case study <Icon name="right"/></a>
         <a href={project.app}>Open project <Icon name="external"/></a>
-        <a href={'/media/'+project.id+'.mp4'} data-film={project.title}>Watch demo <Icon name="play" size={16}/></a>
+        {project.duration&&<a href={'/media/'+project.id+'.mp4'} data-film={project.title}>Watch demo <Icon name="play" size={16}/></a>}
         <a href={github+'/'+project.repo}>Code <Icon name="github"/></a>
       </div>
       <div class="refs"><slot name="sources"/></div>

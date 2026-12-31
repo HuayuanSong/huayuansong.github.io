@@ -1,0 +1,84 @@
+---
+import Note from '../../layouts/Note.astro';
+import pairs from '../../data/verse.json';
+const scenes = [...new Set(pairs.map(p=>p.scene))];
+const seeds = [...new Set(pairs.map(p=>p.seed))];
+const source = 'https://github.com/HuayuanSong/haikool/blob/';
+---
+<Note slug="eight-extra-syllables">
+  <p>One of my tests for HaiKool is a poem about a lighthouse. The first version of the app would happily have sent it off to be illustrated.</p>
+  <blockquote>
+    <p>A red lighthouse stands alone<br/>
+    A white sail meets the blue sky at sunset<br/>
+    Silent waves whisper in the dusk</p>
+  </blockquote>
+  <p>Count it out and you get 7, 10, 8. I’d asked for 5, 7, 5. As long as the writer gave me three short lines, the app would take them.</p>
+  <p>I kept the lighthouse as a regression test. For this note I also went back and ran both versions of the writer on my Mac. Same quantized Qwen3 model, four short scenes, three runs each.</p>
+  <figure class="replays">
+    <strong class="fig-name">What each version wrote</strong>
+    <label>Scene
+      <select>{scenes.map(scene=><option>{scene}</option>)}</select>
+    </label>
+    <div role="group" class="switch" aria-label="Run number">
+      {seeds.map((seed,i)=><button data-seed={seed} aria-pressed={i===0?'true':'false'}>Run {i+1}</button>)}
+    </div>
+    <div aria-live="polite">
+      {pairs.map((pair,i)=><div class="pair" data-scene={pair.scene} data-run={pair.seed} hidden={i!==0}>
+        {([pair.before,pair.after]).map((poem,j)=><div class="draft">
+          <h3>{j?'Constrained writer':'Original writer'}<span>Syllables</span></h3>
+          {poem.text.split('\n').map((line,k)=>
+            <div class="verse"><span>{line}</span><b class:list={{miss:poem.counts[k]!==[5,7,5][k]}}>{poem.counts[k]}</b></div>)}
+        </div>)}
+      </div>)}
+    </div>
+    <figcaption>All 24 saved outputs, including repeats. Orange numbers miss the target for that line. Both versions use the same dictionary here for scoring. Only the newer writer uses it while composing.</figcaption>
+  </figure>
+  <p>The original writer hit 5–7–5 once, on the second bicycle run. The new one did it twelve times. It gets to reject a poem that fails the very check I’m scoring it on. Try the bicycle again and look at the last line.</p>
+  <p>I’d take “baker’s smile stays warm” over “Bakery door hangs”. Both have five syllables. Only one makes me want to go inside.</p>
+  <h2>When is a word finished?</h2>
+  <p>Take the first line of the test poem. By the time I get to “A red lighthouse” I’ve spent four syllables. “Stands” fits. “Alone” would put me two over if I kept going. I can make the writer break the line right after “stands”.</p>
+  <p>There’s an awkward little detail here. I checked how Qwen splits that line up. The token for the start of “lighthouse” is a space and the letter <code>l</code>. The next token is <code>ighthouse</code>. Neither piece is much use to a pronunciation dictionary.</p>
+  <p>So I keep unfinished words around. For every prefix I store the smallest syllable count of a word it could turn into. If even that won’t fit, I can drop that draft and keep another one. I also leave room for a closing word after “the”. The dictionary would be perfectly happy to end a line there.</p>
+  <h2>The bit I’d still like to fix</h2>
+  <p>Look at runs two and three for the lighthouse. I got the very same poem twice. The fox repeats too. There are ten distinct poems among the twelve new outputs. All twelve of the old ones were different.</p>
+  <p>There’s a cheaper test I’d try before changing the model again. Give it a scene ten times and count how many different last lines come back. By the syllable check alone, “Bakery door hangs” is a success.</p>
+  <p slot="sources">The <a href={source+'f90b506/test_meter.py'}>lighthouse test</a> is separate from the 24 generations. I ran the <a href={source+'0d8d115/generation.py'}>original</a> and <a href={source+'f90b506/meter.py'}>constrained</a> writers with the same <a href="https://huggingface.co/OpenVINO/Qwen3-1.7B-int4-ov/tree/6f32d81e9deebeca30bb5490a7176cf4fa8c79e3">4-bit weights</a> and seeds 17, 42 and 91. Each kept its own prompt, decoding rules and retry policy. This small comparison tests the two complete writers. The new writer already checks its output with the <a href="https://github.com/cmusphinx/cmudict">CMUdict</a> rules I used to score it.</p>
+</Note>
+<script>
+  const figure = document.querySelector<HTMLElement>('.replays')!;
+  const select = figure.querySelector('select')!;
+  const buttons = figure.querySelectorAll('button');
+  const pairs = figure.querySelectorAll<HTMLElement>('.pair');
+  function show() {
+    const run = figure.querySelector<HTMLButtonElement>('[aria-pressed=true]')!.dataset.seed;
+    pairs.forEach(pair=>pair.hidden=pair.dataset.scene!==select.value||pair.dataset.run!==run);
+  }
+  buttons.forEach(button=>button.onclick=()=>{
+    buttons.forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
+    show();
+  });
+  select.onchange=show;
+  show();
+</script>
+<style>
+  blockquote{margin:36px auto;max-width:688px;padding-left:25px;border-left:2px solid #c24d2d}
+  blockquote p,.verse span{font:italic 400 clamp(25px,3vw,37px)/1.35 var(--serif);letter-spacing:-.018em}
+  label,.draft h3{display:flex;align-items:center;font-size:16px;gap:12px;font-weight:600;letter-spacing:-.01em}
+  label{margin-top:24px}
+  select{box-sizing:border-box;font:inherit;font-weight:450;width:100%;min-width:0;border:1px solid #aeb8c9;padding:10px 12px;border-radius:6px;color:var(--ink);background:#fff}
+  .draft{border-top:1px solid #c7cdda;padding-top:15px}
+  .draft+.draft{margin-top:24px}
+  .draft h3{justify-content:space-between;margin:0 0 10px}
+  .draft h3 span{color:var(--muted);font-size:14px;font-weight:450}
+  .verse{display:flex;align-items:baseline;gap:16px;justify-content:space-between}
+  .verse span{font-size:clamp(23px,2.4vw,31px)}
+  .verse b{font:500 17px var(--mono);color:#1443be}
+  .verse .miss{color:#a9350b}
+  @media(max-width:600px){
+    label{display:block}
+    select{display:block;margin-top:6px;padding:10px 4px;white-space:normal}
+    .verse{padding-block:3px}
+    .draft h3{font-size:15px}
+    blockquote{padding-left:16px}
+  }
+</style>

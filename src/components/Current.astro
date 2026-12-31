@@ -37,12 +37,13 @@ const ablations=Object.keys(experiment.ablate) as (keyof typeof experiment.ablat
   <small>w ≥ 0 &nbsp;·&nbsp; ∑<sub>m</sub> w<sub>m,b(h)</sub> = 1</small>
 </div>
 <p>Here <em>h</em> is the hour ahead, <em>b</em> picks one of three bands, and <em>m</em> indexes the models. I pulled the weights a little towards equal shares to make it harder for one good stretch to give a model the entire forecast.</p>
+<p>If you’d like to <a href="/notes/would-you-ship-it/">choose a model before seeing the October scores</a>, this is a good place to pause.</p>
 <p>Keep western wind selected and switch from the first six hours to the second day. The zero-shot Chronos model goes from about a fifth of the forecast to zero. Now look at its October error.</p>
 <Blend/>
 <p>The weights came from June–July and August–September, each predicted from earlier data. I kept training labels on the earlier side of each boundary, including the last 48-hour window. I locked the settings before scoring October. Only 13 of the first 24 dates in each region had complete inputs and outcomes. Those forecasts overlap.</p>
-<p>For the second day of western wind, zero-shot Chronos would have beaten the blend by nearly 28 MW. I could have given it a bigger share after seeing that. I’d also have used up my test month. Across the whole 48 hours the blend came first on four of six tasks. <a href="/notes/forecasting-on-a-cpu/">Refitting one cheap tree</a> explained a surprising amount of the improvement.</p>
+<p>For the second day of western wind, zero-shot Chronos would have beaten the blend by nearly 28 MW. I could have given it a bigger share after seeing that. I’d also have used up my test month. Even over all 48 hours, <a href="/notes/forecasting-on-a-cpu/">changing the baseline</a> changed how much of an improvement I could claim.</p>
 
-<h2>What a forecast costs on GitHub Actions</h2>
+<h2 id="workers">What a forecast costs on GitHub Actions</h2>
 <p>On my Mac, a warm pass through the adapted Chronos model took 356 milliseconds for all six series. In a scheduled job I also pay for starting a process, checking the model files, importing libraries, loading weights and writing the result. TinyTimeMixer even needed a separate Python environment to keep its dependencies compatible.</p>
 <figure>
   <strong class="fig-name">Inside {workers.count} saved forecasts</strong>

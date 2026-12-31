@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import {notes} from '../../data/work';
 ---
-<Base title="Field notes">
+<Base title="Field notes" description="Experiments in forecasting, 3D vision, language and mathematical modelling. Try the decisions and inspect the results.">
   <section class="wrap note-index">
     <h1>Field notes</h1>
-    {[...notes].sort((a,b)=>Number(b.project==="open-current")-Number(a.project==="open-current")).map(n=>
+    {notes.map(n=>
       <a href={'/notes/'+n.slug+'/'}>
         <img src={'/art/'+n.image} alt=""/>
         <div><p class="meta">{n.area} <span>{n.interactive?"Interactive · ":""}{n.minutes} min read</span></p><h2>{n.title}</h2><p>{n.summary}</p></div>

@@ -4,57 +4,29 @@ import Baseline from '../../components/Baseline.astro';
 const lab='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/forecasting/v2/';
 ---
 <Note slug="forecasting-on-a-cpu">
-  <p>I got a 28.7% reduction in forecast error for solar power in eastern Denmark. With the very same predictions, I could also report a 0.3% improvement.</p>
-
-  <p>The first number compares my new ensemble with my original frozen model. The second compares it with a LightGBM model I’d retrained on newer data, keeping the original features. That tree got me from 44.4 to 31.7 MW of mean absolute error. The ensemble got me the last tenth of a megawatt.</p>
-
-  <p>It took about 13 seconds to refit the trees for all six forecasts on my Mac. If someone showed me that 28.7% figure today, I’d ask to see the result of those 13 seconds first.</p>
-
-  <Baseline/>
-
-  <h2>Why I bothered with the other models</h2>
-
-  <p>Open Current forecasts the next 48 hours of wind generation, solar generation and electricity demand in each of Denmark’s two bidding zones. I could live with a fairly slow training run at home. The bit I needed to run over and over was the forecast, on a CPU in GitHub Actions.</p>
-
-  <p>I started with a question about inputs. If I know how much power the turbines produced recently, and I have tomorrow’s weather forecast at six locations, what do I gain from a model that’s already seen a great many other time series?</p>
-
-  <p>LightGBM and XGBoost were useful here. I could give them both the weather and recent production as columns, fit them against the same absolute-error objective and see where they disagreed. For wind in western Denmark, XGBoost averaged 351.8 MW of error in October. The expanded LightGBM model averaged 408.7 MW. Even the simpler refitted tree beat that version of LightGBM.</p>
-
-  <p>Chronos-2 gave me another way to use the same local weather signals. I ran it with its original weights first, then trained small adapters using LoRA. The adapted version was the best individual model for western wind at 346.4 MW. For demand in the same region it missed by 287.1 MW, compared with 199.4 MW for the refitted tree.</p>
-
-  <h2>What fit on the Mac</h2>
-
-  <p>My first Chronos run used four training windows per update. It took about 2.7 seconds per step and the process peaked around 4.7 GB of memory. I cut the batch to two windows and compared 100 and 300 steps. Only about 1.2 million parameters were trainable.</p>
-
-  <p>With TinyTimeMixer I could save some work. Its backbone was frozen, so I cached what it computed for each training example and reused that while training the decoder and weather component. I checked the cached result against a regular forward pass. The timings below include the full model at prediction time.</p>
-
-  <figure>
-    <span class="fig-name">What one forecast cost in CPU time</span>
-    <table>
-      <thead><tr><th>Model</th><th>Final fit</th><th>Warm forecast</th></tr></thead>
-      <tbody>
-        <tr><td>XGBoost</td><td>6.3 s</td><td>2 ms</td></tr>
-        <tr><td>LightGBM</td><td>17.3 s</td><td>3 ms</td></tr>
-        <tr><td>TinyTimeMixer, scaled</td><td>172.4 s</td><td>8 ms</td></tr>
-        <tr><td>Chronos-2, adapted</td><td>399.5 s</td><td>356 ms</td></tr>
-      </tbody>
-    </table>
-    <figcaption>Elapsed time on my Mac with four CPU threads. A warm forecast covers all six series with the model already loaded. Some fits ran concurrently. These measurements exclude tuning, package setup, model downloads and calls to the weather service.</figcaption>
-  </figure>
-
-  <p>Even the slowest warm forecast took less than half a second. That answered my immediate hardware question. It told me very little about how long a visitor would have to wait for fresh data. The scheduled job still has to start, find a complete weather run, load the models and publish the result.</p>
-
-  <p>One particularly unglamorous deployment decision was to give TinyTimeMixer its own Python environment. Its library needed older versions of PyTorch and scikit-learn. The production job runs inference in separate processes, combines the predictions and writes a JSON file. Your browser reads that file.</p>
-
-  <h2>What I shipped</h2>
-
-  <p>I let the mix change by region, target and how far ahead I was forecasting. The next six hours got one set of weights, hours 7–24 another, and the second day a third. I chose the weights on earlier months and froze them before checking October.</p>
-
-  <p>The blend came first on four of the six tasks. XGBoost won western solar. TinyTimeMixer with unscaled inputs won eastern demand. I left those two results alone. If I’d picked the winners after seeing October, I’d have needed another month to find out how good that decision was.</p>
-
-  <p>Only 13 dates per region had complete inputs and outcomes, and the two-day forecasts overlap. I’d be wary of using that sample to settle an argument about which model is best. It did settle something about how I run the next experiment. The first job in the queue is a fresh fit of the old model.</p>
-
-  <p>You can <a href="/work/open-current/#weights">inspect all 18 weight sets</a> and see the timings from 699 saved forecasts. I later changed the wind forecast. <a href="/notes/wind-forecast/">That comparison got messier once the models were running live.</a></p>
-
-  <p slot="sources">The <a href={lab+'PROTOCOL.md'}>evaluation plan</a>, <a href={lab+'IMPLEMENTATION_NOTES.md'}>training notes</a>, <a href={lab+'RESULTS.md'}>full results</a> and <a href="https://github.com/HuayuanSong/open-current/blob/44fb4ba/forecast/README.md">serving code notes</a> are public.</p>
+  <p>The most useful job I ran on my Mac took 13 seconds. It trained a set of trees I already knew how to train, using columns I already had.</p>
+  <p>I was trying to improve the two-day power forecast for Denmark. By then I had several months of new readings, some new ideas for weather features and two pretrained time series models to try. I also had the old models saved to disk.</p>
+  <p>It would have been easy to score the old system against the new one and give the new models the credit. They’d also had the benefit of a summer’s worth of extra data.</p>
+  <h2>What could I have done for 13 seconds?</h2>
+  <p>I went back to the original input columns and fitted LightGBM on the updated training set. I tried two tree sizes on earlier months. The final fit across both regions and all three targets took 13.1 seconds on four CPU threads. That timing leaves out choosing the settings and preparing the data.</p>
+  <p>Now I had two useful comparisons. The frozen forecast told me what I’d gain by replacing the system I had. The fresh tree told me what I’d gain over a cheap update I could have made with the code I already had.</p>
+  <p>If you’d like to <a href="/notes/would-you-ship-it/">pick a model yourself</a>, you can do that before opening the October numbers.</p>
+  <details>
+    <summary>See how the choice of baseline changed the October results</summary>
+    <div class="prose">
+      <p>For solar in eastern Denmark I could put <strong>28.7%</strong> or <strong>0.3%</strong> in the headline. I wouldn’t have to change a single prediction.</p>
+      <Baseline/>
+      <p>The frozen forecast missed by 44.38 MW on average. The fresh tree missed by 31.74 MW. The ensemble got that down to 31.63 MW. A tenth of a megawatt is a much smaller prize for maintaining two neural model libraries.</p>
+      <p>For eastern demand the fresh tree barely moved the starting point. The gap between it and the ensemble was still 6.73 MW. I’d have made a poor decision about demand if I’d stopped at the solar result.</p>
+    </div>
+  </details>
+  <h2>What I still can’t put a number on</h2>
+  <p>How much was the extra summer of data worth on its own? I can’t tell from this run. For eastern solar the frozen forecast averaged a tree and a neural network. My quick update used a tree alone. I’d changed two things at once.</p>
+  <p>To isolate the training dates I’d take the original recipe, right down to the half-and-half weights, and fit both components again with the later cutoff. I’d keep the settings fixed and score the two versions on the same hours. I’d want that comparison before putting a percentage on the extra data.</p>
+  <p slot="sources">The <a href={lab+'frozen_baseline.py'}>original forecasts</a>, <a href={lab+'trees.py'}>tree settings</a>, <a href={lab+'tree_control_final_runtime.json'}>timings</a> and <a href={lab+'holdout_metrics.csv'}>October errors</a> are in the Open Current archive. The two-day forecasts overlap, with 13 complete start dates per region.</p>
 </Note>
+<style>
+  details{margin:32px 0}
+  summary{max-width:688px;margin:auto;font-size:19px;line-height:1.4;padding:18px 0;border-block:1px solid var(--rule);cursor:pointer;color:var(--blue);font-weight:550}
+  summary::marker{font-size:.85em}
+</style>

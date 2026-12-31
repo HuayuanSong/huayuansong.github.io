@@ -7,7 +7,8 @@ from playwright.sync_api import sync_playwright
 
 url = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4397').rstrip('/')
 routes = ["", "notes/", "notes/would-you-ship-it/", "notes/aarhus/", "notes/the-red-jumper/",
-          "notes/forecasting-on-a-cpu/", "notes/wind-forecast/"]
+          "notes/forecasting-on-a-cpu/", "notes/wind-forecast/", "notes/missing-tooth/",
+          "notes/one-weigh-in/", "notes/eight-extra-syllables/"]
 cases = ['open-current','migration','teeth','storybell','findsong','storycut','haikool','naermad','fjord']
 routes.extend('work/'+name+'/' for name in cases)
 model = json.loads((Path(__file__).parents[1]/'src/data/experiment.json').read_text())
@@ -118,6 +119,25 @@ def check_decision():
     print(f'Checked {checked} forecast decisions', flush=True)
 
 
+def check_verse():
+    data = json.loads((Path(__file__).parents[1]/'src/data/verse.json').read_text())
+    assert len(data) == 12
+    for key, passes, distinct in [('before',1,12), ('after',12,10)]:
+        assert sum(r[key]['counts']==[5,7,5] for r in data) == passes
+        assert len({r[key]['text'] for r in data}) == distinct
+    page.set_viewport_size({"width":320,"height":850})
+    for i, row in enumerate(data):
+        page.locator('.replays select').select_option(row['scene'])
+        button(f'Run {i%3+1}').click()
+        pair=page.locator('.pair:visible')
+        assert pair.count()==1 and int(pair.get_attribute('data-run'))==row['seed']
+        for j,key in enumerate(['before','after']):
+            draft=pair.locator('.draft').nth(j)
+            assert draft.locator('.verse span').all_text_contents()==row[key]['text'].splitlines()
+            assert [int(n) for n in draft.locator('.verse b').all_text_contents()]==row[key]['counts']
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
 def check_preview(route):
     image = page.locator('meta[property="og:image"]').get_attribute('content')
     assert image == page.locator('meta[name="twitter:image"]').get_attribute('content')
@@ -200,6 +220,29 @@ with sync_playwright() as pw:
                 page.keyboard.press('Escape')
                 assert link.evaluate('el=>document.activeElement===el')
                 page.wait_for_selector('dialog video:not([src])',state='attached',timeout=2000)
+        elif route=="notes/":
+            links=page.locator(".note-index a").evaluate_all("links=>links.map(a=>a.pathname.slice(1))")
+            assert set(links)=={r for r in routes if r.startswith('notes/') and r!='notes/'}
+        elif route=="notes/missing-tooth/":
+            assert not page.locator('a[data-film]').count()
+            assert page.locator('.arch [data-recall]').inner_text()=='95.2%'
+            button('All on tooth 12').click()
+            assert page.locator('.arch [data-recall]').inner_text()=='0.0%'
+            assert page.locator('.arch [data-errors]').inner_text()=='3,879'
+            assert page.locator('.arch dd').first.inner_text()=='97.64%'
+            page.locator('.arch input').press('Home')
+            assert page.locator('.arch [data-errors]').inner_text()=='186'
+            assert page.locator('.arch img').evaluate('img=>img.naturalWidth>0')
+        elif route=="notes/one-weigh-in/":
+            assert page.locator('.growth .values strong').inner_text()=='0 g'
+            button('Show the widest gap').click()
+            assert page.locator('.growth input').input_value()=='131'
+            assert page.locator('.growth .values strong').inner_text()=='186 g'
+            assert page.locator('.growth dd').all_text_contents()==['594.0 g','647.3 g','780.0 g']
+            page.locator('.growth input').press('Home')
+            assert page.locator('.growth dd').all_text_contents()==['150.0 g']*3
+        elif route=="notes/eight-extra-syllables/":
+            check_verse()
         elif route=="notes/would-you-ship-it/":
             check_decision()
         elif route=="notes/aarhus/":
@@ -211,6 +254,10 @@ with sync_playwright() as pw:
                 button('Page '+str(p)).click()
                 assert page.locator('[data-scene]:visible').get_attribute('src').endswith(f'p{p}.webp')
         elif route=="notes/forecasting-on-a-cpu/":
+            assert page.locator('.comparison').is_hidden()
+            assert '28.7%' not in page.locator('article').inner_text()
+            page.locator('summary').press('Enter')
+            assert page.locator('.comparison').is_visible()
             for name,expected in [('Refitted tree','0.3%'),('Original models','28.7%')]:
                 button(name).click()
                 assert page.locator('.score strong').nth(3).inner_text()==expected
