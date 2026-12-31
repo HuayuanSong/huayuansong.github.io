@@ -5,14 +5,14 @@ const space = "https://huggingface.co/spaces/huathedev/";
 const pages = "https://huayuansong.github.io/";
 
 export const projects = [
-  { title:"Open Current", id:"open-current", repo:"open-current", app:pages+"open-current/", area:"Forecasting", question:"When will power be cheapest in Europe?", image:"wind.svg", duration:"0:36" },
+  { title:"Open Current", id:"open-current", repo:"open-current", app:pages+"open-current/", area:"Forecasting", question:"Can I keep a two-day power forecast up to date on a CPU?", image:"wind.svg", duration:"0:36" },
   { title:"Denmark in Motion", id:"migration", repo:"denmark-in-motion", app:pages+"denmark-in-motion/", area:"Data visualization", question:"Which towns do people move between?", image:"map.svg", duration:"0:40" },
-  { title:"Storybell", id:"storybell", repo:"storybell", app:space+"storybell", area:"Generative AI", question:"A bedtime story you can take offline.", image:"p1.webp", duration:"0:52" },
+  { title:"Storybell", id:"storybell", repo:"storybell", app:space+"storybell", area:"Generative AI", question:"How do I fit a writer, illustrator and narrator on a laptop?", image:"p1.webp", duration:"0:52" },
   { title:"3D tooth segmentation", id:"teeth", repo:"TeethSegFront", app:space+"3D-Teeth-Scan-Semantic-Segmentation-with-MeshSegNet", area:"Computer vision", question:"Where does one tooth end and the next begin?", image:"teeth.jpg", duration:"" },
   { title:"Fjord Salmon Lab", id:"fjord", repo:"fjord-salmon-lab", app:pages+"fjord-salmon-lab/", area:"Simulation", question:"Run the same season with warmer water.", image:"fjord.jpg", duration:"0:38" },
-  { title:"Nærmad", id:"naermad", repo:"naermad", app:pages+"naermad/", area:"Generative AI", question:"What can I cook with tonight’s discounted groceries?", image:"bag.webp", duration:"0:35" },
+  { title:"Nærmad", id:"naermad", repo:"naermad", app:pages+"naermad/", area:"Generative AI", question:"What will I pay for the discounted items in an AI recipe?", image:"bag.webp", duration:"0:35" },
   { title:"FindYourSong", id:"findsong", repo:"findsong", app:space+"spotify-song-recommender-working", area:"Recommenders", question:"Find a track with a similar sound.", image:"findsong.jpg", duration:"0:14" },
-  { title:"StoryCut", id:"storycut", repo:"storycut", app:space+"storycut", area:"Generative AI", question:"Turn a short script into a narrated film.", image:"storycut.jpg", duration:"0:39" },
+  { title:"StoryCut", id:"storycut", repo:"storycut", app:space+"storycut", area:"Generative AI", question:"Can I catch a timing problem before I spend GPU time on video?", image:"storycut.jpg", duration:"0:39" },
   { title:"HaiKool", id:"haikool", repo:"haikool", app:space+"haikool-haiku-poem-image-generator", area:"Generative AI", question:"Can a language model count syllables?", image:"lake.webp", duration:"0:15" },
 ];
 
@@ -28,7 +28,7 @@ export const notes = [
   { slug:"forecasting-on-a-cpu", title:"The 13-second baseline", area:"Open Current", minutes:2, image:"wind.svg", project:"open-current",
     summary:"How much did the new models improve my forecast? The answer changed when I refitted LightGBM with the original features." },
   { slug:"aarhus", title:"How did Aarhus gain 959 residents?", area:"Denmark in Motion", minutes:2, image:"map.svg", project:"migration",
-    summary:"Follow the route between Aarhus and Copenhagen, then change the age group to see which municipalities cluster together." },
+    summary:"I subtracted departures from arrivals to measure growth. To see how closely Aarhus and Copenhagen are connected, I added them." },
   { slug:"the-red-jumper", title:"Keeping the fox in the same red jumper", area:"Storybell", minutes:2, image:"p1.webp", project:"storybell",
     summary:"I used the first illustration to keep Finn’s jumper consistent. By page three, he was repeating the pose, too." },
   { slug:"wind-forecast", title:"12,000 errors, 403 hours of weather", area:"Open Current", minutes:2, image:"ranges.svg", project:"open-current",

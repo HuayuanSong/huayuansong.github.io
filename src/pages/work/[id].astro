@@ -55,7 +55,7 @@ const custom=['open-current','migration','teeth','storybell'].includes(id);
     <Architecture steps={info.steps} heading={id==='open-current'?'How the original forecast works':undefined}/>
     <div class="story">
       <div class="prose">
-        <h2>{info.heading}</h2>
+        <h2 id={info.sectionId}>{info.heading}</h2>
         <p>{info.start}</p>
         {id==='open-current'&&<Current/>}
         {id==='haikool'&&<Meter>{info.credit}</Meter>}
@@ -68,10 +68,18 @@ const custom=['open-current','migration','teeth','storybell'].includes(id);
         {id==='teeth'&&<p>I used <a href="https://ieeexplore.ieee.org/document/8984309">MeshSegNet</a> and annotated upper and lower jaws from <a href="https://arxiv.org/abs/2305.18277">3DTeethSeg’22</a>. I published the <a href={github+'/TeethSegModelling'}>training code</a> separately from the Streamlit interface. This course project hasn’t been validated for clinical use.</p>}
         {id==='storybell'&&<>
           <p>I put the reader, text, illustrations and recordings in a single HTML file. Embedding the media makes the download larger, but the book still opens on a train with no signal.</p>
-          <h2>Fitting the book in memory</h2>
-          <p>On my Mac, I unload the writer before generating the illustrations and unload the illustrator before recording the narration. I also needed a way to run the illustrator without keeping all its components in memory at once.</p>
-          <p>Before I draw page one, I run all the scene descriptions through the <a href="https://github.com/HuayuanSong/storybell/blob/843244e/illustrator.py">text encoder</a>, keep the resulting vectors and free the encoder’s memory. Then I load the FLUX diffusion model. The saved vectors let me illustrate the whole book without reloading the encoder.</p>
-          <p>On <a href="https://github.com/HuayuanSong/storybell/blob/843244e/pipeline.py">Hugging Face ZeroGPU</a> I initialize the models up front. Writing, illustration and narration each request GPU time separately. The reader gets the same kind of self-contained book either way.</p>
+          <h2 id="memory">Fitting the book in memory</h2>
+          <p>By the time I draw the first page of a Storybell book, I already know what happens on the last one. That let me change the order in which I load the models on my Mac.</p>
+          <p>FLUX needs a text encoder to turn scene descriptions into vectors and a diffusion transformer to draw the pictures. If I worked through the book one page at a time, I’d either have to keep both models in memory or reload them for every page.</p>
+          <p>I <a href="https://github.com/HuayuanSong/storybell/blob/843244e/illustrator.py#L43-L70">encode all the scenes</a>, save the vectors in memory and release the encoder. Then I load the transformer once for the whole book. The trade-off is that even the last page has to finish encoding before I can draw the first.</p>
+          <p>There’s still a dependency between the pictures. I draw page one first and use it as a reference for the rest. That’s how <a href="/notes/the-red-jumper/">Finn kept his red jumper</a>.</p>
+          <p>On <a href="https://github.com/HuayuanSong/storybell/blob/843244e/pipeline.py#L29-L81">Hugging Face ZeroGPU</a> I load the models up front. Writing, illustration and narration each request GPU time separately. On my Mac I unload each model before starting the next stage.</p>
+        </>}
+        {id==='storycut'&&<>
+          <h2>When I send the script back</h2>
+          <p>Try 22 seconds on the slider. Even slowed to 0.90× speed, the voice finishes after 24.4 seconds. Filling the gap would take almost 1.4 seconds of silence after each of four scenes. I’d give the narrator another sentence.</p>
+          <p>I <a href="https://github.com/HuayuanSong/storycut/blob/e19d77a/storycut/timing.py#L40-L61">limit speed changes</a> to 10% and allow up to 0.35 seconds of extra silence per scene. Beyond that, I ask for a longer or shorter script. Those limits are editing choices. I could allow longer pauses for a different style of film.</p>
+          <p>I run this check <a href="https://github.com/HuayuanSong/storycut/blob/e19d77a/storycut/render.py#L128-L159">before looking for images</a>. A rejected draft costs me a CPU narration pass. I haven’t spent any GPU time animating scenes I may end up cutting.</p>
         </>}
         {id==='findsong'&&<p>When Spotify’s audio features endpoint returned HTTP 403 for my new credentials, I moved feature lookup into the app. A song can still appear in Spotify search, but I can recommend similar tracks only if the song is in the <a href="https://www.kaggle.com/datasets/saurabhshahane/spotgen-music-dataset">historical dataset</a>.</p>}
         {id==='naermad'&&<p>The recipe uses 225 g of beef. The discounted pack contains 450 g, so the total includes the full 46 kr. The other half can go on tomorrow’s pizza.</p>}

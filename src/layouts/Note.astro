@@ -2,10 +2,11 @@
 import Base from './Base.astro';
 import Icon from '../components/Icon.astro';
 import {notes,projects,github} from '../data/work';
+import {readNext} from '../data/reading';
 import '../styles/notes.css';
 interface Props { slug:string }
 const note=notes.find(n=>n.slug===Astro.props.slug)!;
-const related=notes[(notes.indexOf(note)+1)%notes.length];
+const related=readNext(note.slug);
 const project=projects.find(p=>p.id===note.project)!;
 ---
 <Base title={note.title} description={note.summary}>
@@ -26,8 +27,8 @@ const project=projects.find(p=>p.id===note.project)!;
       </div>
       <div class="refs"><slot name="sources"/></div>
     </aside>
-    <a class="next" href={'/notes/'+related.slug+'/'}>
-      <span>Read next</span>
+    <a class="next" href={related.href}>
+      <span>Read next · {related.area}</span>
       <strong>{related.title} <Icon name="right" size={25}/></strong>
     </a>
   </article>

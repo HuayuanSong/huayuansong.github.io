@@ -16,8 +16,8 @@ const lab='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/for
     <div class="prose">
       <p>For solar in eastern Denmark, I could put <strong>28.7%</strong> or <strong>0.3%</strong> in the headline. I wouldn’t have to change a single prediction.</p>
       <Baseline/>
-      <p>The original forecast missed by 44.38 MW on average. The refitted tree reduced that to 31.74 MW and the ensemble to 31.63 MW. For this forecast, I’d have to weigh a gain of about a tenth of a megawatt against the work of maintaining two neural model libraries.</p>
-      <p>The same comparison for electricity demand in eastern Denmark gave a different answer. The ensemble reduced the refitted tree’s error by 6.73 MW. I’d have missed that gain if I’d based the decision on solar alone.</p>
+      <p>The original forecast missed by 44.38 MW on average. The refitted tree brought that down to 31.74 MW. By the time I tried the ensemble, almost all the improvement in the headline was already there.</p>
+      <p>For electricity demand in the same region, the ensemble still cut error by 9.3% against the refitted tree. That difference mattered when I decided <a href="/work/open-current/#tradeoff">which models to keep running</a>.</p>
     </div>
   </details>
   <h2>How much did the extra data help?</h2>

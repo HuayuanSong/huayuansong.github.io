@@ -41,7 +41,7 @@ const pageTitle=title ? title+' — Huayuan Song' : 'Huayuan Song — Senior Dat
   <header class:list={["wrap","mast",{"inner":title}]}>
     <a class="brand" href="/" aria-label="Huayuan Song, home"><img src="/mark.svg" width="42" height="42" alt=""/><span>Huayuan Song</span></a>
     <nav aria-label="Primary">
-      <a href="/#notes">Notes</a><a href="/#projects">Projects</a><a href="/#about">About</a>
+      <a href={title?'/notes/':'/#notes'}>Notes</a><a href="/#projects">Projects</a><a href="/#about">About</a>
     </nav>
     <div class="social">
       <a href={github} aria-label="GitHub" title="GitHub"><Icon name="github" size={22}/></a>

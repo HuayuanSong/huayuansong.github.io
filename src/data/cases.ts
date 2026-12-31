@@ -2,13 +2,14 @@ interface Study {
   intro: string;
   steps: [string, string][];
   heading: string;
+  sectionId?: string;
   start: string;
   end: string;
   credit: string;
 }
 export const cases:Record<string,Study>={
   'open-current':{
-    intro:'I wanted a two-day power forecast that would update every half hour, even with my laptop closed. How much accuracy could I get on a CPU?',
+    intro:'I wanted a two-day power forecast that would update every half hour, even with my laptop closed. Could I run it on a CPU and still keep the map up to date?',
     steps:[
       ['Inputs','Energinet power readings and weather runs from Open-Meteo'],
       ['GitHub Actions','Align the hours, reject incomplete inputs and build six series'],
@@ -16,8 +17,9 @@ export const cases:Record<string,Study>={
       ['Ensemble','Weight by region, target and horizon. Check ranges separately.'],
       ['GitHub Pages','Publish the JSON snapshot for the map and forecast charts']
     ],
-    heading:'What was available at forecast time?',
-    start:'Select Solar in the December chart. The long nights give me hours of predictable output. Now switch to Wind. Last week’s generation tells me little about a storm approaching across the North Sea. For that I need a weather forecast, and I need to know when it was available.',
+    heading:'Why fresh readings never reached the map',
+    sectionId:'incident',
+    start:'At 12:44:59 UTC on 3 November, Open Current downloaded the latest power readings from Energinet. Two seconds later, the forecast job asked for the same data. The API rejected that request with HTTP 429.',
     end:'',credit:'Danish wind, solar and demand · December 2026'
   },
   migration:{
@@ -110,9 +112,10 @@ export const cases:Record<string,Study>={
       ['Motion','Pan and zoom, or request LTX-Video motion for each scene on ZeroGPU'],
       ['FFmpeg','Fit the audio, captions and frames together at 24 fps and export MP4']
     ],
-    heading:'Measure the voice before spending GPU time',
+    heading:'How long does a 30-second script take to read?',
+    sectionId:'timing',
     start:'A year, an abbreviation and a Danish street name can each count as one word yet take very different amounts of time to say. Across the four scenes in “Morning in Copenhagen” I measured 28.5 seconds of narration from Kokoro. The target was 30 seconds.',
-    end:'I allow a 10% change in narration speed and up to 0.35 seconds of extra silence per scene. If the narration still runs long or short, the app asks for a script revision. I round each scene up to the nearest video frame to preserve the last syllable. For this film, the estimated export length was 30.1 seconds.',
+    end:'At 0.95× speed, the 28.5 seconds of speech fill the film. I round each scene up to the next whole frame so I keep the last syllable. At 24 frames per second, the four scenes came to an estimated 30.1 seconds.',
     credit:'Four scenes at 24 fps. This example checks the pacing budget before frame rounding. No speech or video is generated here.'
   },
   haikool:{

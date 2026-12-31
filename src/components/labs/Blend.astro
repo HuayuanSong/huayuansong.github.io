@@ -5,7 +5,7 @@ const scores=model.score.DK1wind;
 const names=model.families as (keyof typeof scores)[];
 const models=names.map(name=>modelNames[name]);
 ---
-<figure class="blend">
+<figure class="blend" id="demand-weights">
   <strong class="fig-name">How much weight did each model get?</strong>
   <div class="selects">
     <label>Region<select name="region"><option value="DK1">West (DK1)</option><option value="DK2">East (DK2)</option></select></label>
@@ -49,7 +49,15 @@ const models=names.map(name=>modelNames[name]);
     const name=trs[best].firstElementChild!.textContent;
     output.textContent=name+' had the lowest individual error. The blend’s error was '+(diff===0?'the same.':Math.abs(diff).toFixed(2)+' MW '+(diff<0?'lower.':'higher.'));
   }
-  profile();
+  function showDemand(){
+    region.value='DK2';
+    target.value='load';
+    lead.value='1';
+    profile();
+  }
+  if(location.hash==='#demand-weights') showDemand();
+  else profile();
+  document.querySelector('a[href="#demand-weights"]')?.addEventListener('click',showDemand);
   [region,target,lead].forEach(select=>select.onchange=profile);
 </script>
 <style>

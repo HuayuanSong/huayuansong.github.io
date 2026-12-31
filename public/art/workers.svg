@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="490" viewBox="0 0 800 490">
+  <defs>
+    <pattern id="grid" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M50 0H0V25" fill="none" stroke="#9170a9" stroke-width="1" opacity=".55"/></pattern>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M2 0V10" stroke="#fbf8fb" stroke-width="3"/></pattern>
+  </defs>
+  <rect width="800" height="490" fill="#e2dbf4"/>
+  <rect x="100" y="75" width="600" height="350" fill="url(#grid)"/>
+  <g font-family="monospace" font-size="24" fill="#432970" text-anchor="middle">
+    <text x="100" y="59">0</text><text x="250" y="59">3</text><text x="400" y="59">6</text><text x="550" y="59">9</text><text x="700" y="59">12 s</text>
+  </g>
+  <g fill="#482c80">
+    <path d="M100 115h233v66H100Z"/><path d="M100 217h552v66H100Z" fill="#dc6440"/><path d="M100 319h309v66H100Z" fill="#5255bb"/>
+  </g>
+  <g fill="url(#hatch)"><path d="M285.5 115H333v66h-47.5Z"/><path d="M537.5 217H652v66H537.5Z"/><path d="M346.5 319H409v66h-62.5Z"/></g>
+  <path d="M100 75v350M285.5 104v88M537.5 206v88M346.5 308v88" fill="none" stroke="#301d50" stroke-width="4"/>
+</svg>

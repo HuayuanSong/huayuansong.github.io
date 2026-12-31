@@ -1,24 +1,81 @@
 ---
 import Base from '../../layouts/Base.astro';
-import {notes} from '../../data/work';
+import Icon from '../../components/Icon.astro';
+import {topics} from '../../data/reading';
 ---
-<Base title="Field notes" description="Experiments in forecasting, 3D vision, language and mathematical modeling. Try the decisions and inspect the results.">
-  <section class="wrap note-index">
-    <h1>Field notes</h1>
-    {notes.map(n=>
-      <a href={'/notes/'+n.slug+'/'}>
-        <img src={'/art/'+n.image} alt=""/>
-        <div><p class="meta">{n.area} <span>{n.interactive?"Interactive · ":""}{n.minutes} min read</span></p><h2>{n.title}</h2><p>{n.summary}</p></div>
-      </a>
+<Base title="Field notes" description="How I choose models, investigate failures and fit experiments onto the hardware I have. Field notes and selected passages from my projects.">
+  <div class="wrap note-index">
+    <header>
+      <div>
+        <h1>Field <em>notes</em></h1>
+        <p>I’ve had a map go stale with fresh data on disk and a haiku pass every check with eight syllables too many. I write about the decisions behind those results and what I changed when I took a closer look.</p>
+      </div>
+      <nav aria-label="Topics">
+        {topics.map(topic=><a href={'#'+topic.id}>{topic.label}<Icon name="down" size={17}/></a>)}
+      </nav>
+    </header>
+    {topics.map(topic=>
+      <section id={topic.id} aria-labelledby={topic.id+'-heading'}>
+        <h2 id={topic.id+'-heading'}>{topic.question}</h2>
+        <div class="entries">
+          {topic.entries.map(item=>
+            <a class="entry" href={item.href}>
+              <img src={'/art/'+item.image} alt="" width="800" height="490" />
+              <div>
+                <p class="meta">{item.area}<span>{item.detail}</span></p>
+                <h3>{item.title}</h3>
+                <p class="summary">{item.summary}</p>
+              </div>
+            </a>
+          )}
+        </div>
+      </section>
     )}
-  </section>
+  </div>
 </Base>
 <style>
-  section{max-width:990px;margin:60px auto 100px}
-  h1{font-size:clamp(55px,6vw,89px);line-height:1.1;letter-spacing:-.064em;font-weight:550;margin-bottom:40px}
-  h2{font-size:clamp(28px,2.7vw,39px);line-height:1.12;letter-spacing:-.05em;margin:10px 0;text-wrap:pretty}
-  section a{display:grid;grid-template-columns:30% auto;align-items:center;gap:4%;border-top:1px solid var(--rule);padding:32px 0}
-  p:last-child{font-size:18px;color:var(--muted);letter-spacing:-.02em;line-height:1.48}
-  img{width:100%;aspect-ratio:1.63;object-fit:cover;border-radius:8px}
-  @media(max-width:680px){section{margin:36px auto 46px}h1{margin-bottom:20px}section a{grid-template-columns:1fr;gap:17px}p:last-child{font-size:16px}}
+  .note-index{margin-bottom:45px}
+  header{display:grid;grid-template-columns:1.75fr 1fr;align-items:center;gap:12%;padding:56px 0}
+  h1{font-size:clamp(58px,6.1vw,96px);line-height:1;letter-spacing:-.07em;font-weight:555}
+  em{color:var(--blue);font:italic 400 1.12em/1 var(--serif);letter-spacing:-.038em}
+  header p{font-size:clamp(19px,1.52vw,23px);line-height:1.48;letter-spacing:-.025em;margin-top:20px;max-width:31em;color:#414553}
+  nav{display:block}
+  nav a{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:13px 0}
+  nav a+a{border-top:1px solid var(--rule)}
+  nav :global(svg){color:var(--blue)}
+  section{border-top:1px solid var(--rule);padding:37px 0 64px}
+  h2{font-size:clamp(30px,2.95vw,46px);line-height:1.12;letter-spacing:-.05em;text-wrap:balance;margin-bottom:28px}
+  .entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.1vw,36px)}
+  img{display:block;width:100%;height:auto;aspect-ratio:800/490;object-fit:cover;border-radius:9px}
+  .meta{margin:18px 0 9px;display:block;font-size:15px;line-height:1.4}
+  .meta span:before{margin-left:9px}
+  h3{font-size:clamp(24px,2.06vw,32px);line-height:1.14;font-weight:550;letter-spacing:-.044em;text-wrap:pretty}
+  .summary{font-size:17px;color:var(--muted);letter-spacing:-.015em;line-height:1.5;margin-top:11px;text-wrap:pretty}
+  @media(max-width:980px){
+    header{gap:7%;grid-template-columns:1.55fr 1fr}
+    .entries{grid-template-columns:1fr;gap:30px}
+    .entry{display:grid;grid-template-columns:31% 1fr;align-items:center;gap:4%}
+    .meta{margin:0 0 7px;font-size:14px}
+    .summary{margin-top:7px}
+    h3{font-size:clamp(23px,3.3vw,30px)}
+  }
+  @media(max-width:700px){
+    header{grid-template-columns:1fr;gap:23px;padding:30px 0}
+    header p{font-size:18px;margin-top:15px}
+    nav a{padding:11px 0}
+    section{padding:29px 0 41px}
+    h2{margin-bottom:23px}
+    .summary{font-size:16px;line-height:1.44}
+    .note-index{margin-bottom:14px}
+  }
+  @media(max-width:560px){
+    .entry{display:block}
+    .entry img{float:right;width:26%;margin:2px 0 8px 14px;border-radius:5px}
+    .meta span{display:block}
+    .meta span:before{content:none}
+    .summary{clear:right}
+    h3{font-size:22px}
+    .entry+.entry{padding-top:22px;border-top:1px solid var(--rule)}
+    .entries{gap:22px}
+  }
 </style>

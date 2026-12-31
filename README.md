@@ -43,7 +43,7 @@ The published pages use fixed results. No visitor runs these extraction scripts 
 
 ## Editing
 
-- Add a note in `src/pages/notes/` and list it in `src/data/work.ts`. The homepage features the first three distinct projects in that list.
+- Add a note in `src/pages/notes/` and list it in `src/data/work.ts`. The homepage features the first three distinct projects in that list. Place each note once in `src/data/reading.ts`. The four topics there also link to specific case study sections, and their order determines the next reading link.
 - Project listings, video filenames and career entries live in `src/data/work.ts`. Each project ID also has an entry in `src/data/cases.ts`. The route template is `src/pages/work/[id].astro`. The interactive figures live in `src/components/labs/`.
 - Data figures use checked-in snapshots. Neither the build nor the reader’s browser needs to access a model, API or private data. The December charts are historical.
 - `scripts/snapshot.py` documents the data transformations. To reproduce them, keep the linked project snapshots alongside this repo and pass the archived 31 December 2026 Open Current forecast-state gzip as the first argument. The public state file rolls forward. Keep the existing extracts for the articles when newer observations appear.

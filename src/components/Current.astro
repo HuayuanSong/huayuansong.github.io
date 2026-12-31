@@ -10,6 +10,12 @@ const keys=Object.keys(workers.workers) as (keyof typeof workers.workers)[];
 const tasks={DK1wind:'West · Wind',DK1solar:'West · Solar',DK1load:'West · Demand',DK2wind:'East · Wind',DK2solar:'East · Solar',DK2load:'East · Demand'};
 const ablations=Object.keys(experiment.ablate) as (keyof typeof experiment.ablate)[];
 ---
+<p>Why would a rate limit prevent me from publishing readings I already had? A scheduled refresh could publish observations even if the forecast failed. I’d accidentally given the recovery job the same rules as a code deployment. One failed forecast blocked the whole release.</p>
+<p>I let the forecast reuse the first response if it covered the required period in full and was less than ten minutes old. The readings kept their original timestamp. A recovery job could now publish fresh readings alongside the last valid forecast. Code changes still had to pass every check.</p>
+<p>I checked that reusing the response gave me the same forecast inputs as fetching the data directly. A second test made sure a truncated response couldn’t replace a complete one. At 13:16 the <a href={source+'docs/incident-2026-11-03.md'}>live check</a> reused 2,070 records without another request.</p>
+
+<h2 id="inputs">What was available at forecast time?</h2>
+<p>Select Solar in the December chart. The long nights give me hours of predictable output. Now switch to Wind. Last week’s generation tells me little about a storm approaching across the North Sea. For that I need a weather forecast, and I need to know when it was available.</p>
 <p>For the historical test, I simulated one forecast per day at 12:15 UTC. I used power readings through noon and the midnight ECMWF weather forecast for six locations. In each of Denmark’s two regions, I predicted 48 hourly averages, beginning with the hour ending at 13:00.</p>
 <p>A weather forecast has two timestamps that matter here. One records when the model ran. The other identifies the hour it predicts. If I join the data on the second timestamp alone, tomorrow’s weather update can slip into today’s training example.</p>
 <p>I used archived runs and required all twelve five-minute power readings for each hour. I couldn’t recover the exact publication time of every historical weather run or every revision of a meter reading. The 15 minutes I allowed for power data and the 12 hours for weather are assumptions in the <a href={lab+'PROTOCOL.md'}>backtest</a>.</p>
@@ -43,8 +49,9 @@ const ablations=Object.keys(experiment.ablate) as (keyof typeof experiment.ablat
 <p>I estimated the weights over two periods, June–July and August–September. I excluded any training example whose 48-hour target extended into the evaluation period, then fixed the settings before scoring October. Only 13 of the first 24 dates in each region had complete inputs and outcomes.</p>
 <p>For western wind on day two, zero-shot Chronos had nearly 28 MW less error than the ensemble. If I’d adjusted its weight on that evidence, October would have become another month of tuning data. Across the full 48 hours, the improvement also depended on <a href="/notes/forecasting-on-a-cpu/">which baseline I chose</a>.</p>
 
-<h2 id="workers">How long a forecast takes on GitHub Actions</h2>
-<p>With the adapted Chronos model already in memory, forecasting all six series took 356 milliseconds on my Mac. Each scheduled job also has to start a process, check the model files, import libraries, load weights and write the result. I ran TinyTimeMixer in its own Python environment because it needed older versions of PyTorch and scikit-learn.</p>
+<h2 id="workers">Timing three workers on GitHub Actions</h2>
+<p>With Chronos already in memory, the version I’d fine-tuned took 356 milliseconds to forecast all six series on my Mac. On GitHub Actions, a fresh process starts every half hour. I wanted to know how much time to allow for that job.</p>
+<p>I train the models offline. At forecast time the three CPU workers check the model files, import libraries, load weights and write results. I ran TinyTimeMixer in its own Python environment because it needed older versions of PyTorch and scikit-learn.</p>
 <figure>
   <strong class="fig-name">Inside {workers.count} saved forecasts</strong>
   <table>
@@ -56,11 +63,12 @@ const ablations=Object.keys(experiment.ablate) as (keyof typeof experiment.ablat
   </table>
   <figcaption>26 November–31 December 2026. Each <a href={source+'forecast/worker.py'}>worker timer</a> starts inside the Python process. The neural worker includes Chronos and the earlier neural models. Queue time, data collection, failed runs and publication are outside this sample. ¹ Median of each process’s peak resident memory, in decimal MB.</figcaption>
 </figure>
-<p>Those timings cover the workers. A delay on the public map can start well before the models run, as I learned one afternoon in November.</p>
+<p>The slowest of the three workers took about eleven seconds at the 95th percentile. That left plenty of room in a half-hour schedule. Faster inference wouldn’t have helped the <a href="#incident">stale map in November</a>. That run failed before any of the workers started.</p>
 
-<h2>Two seconds between a good reading and a stale map</h2>
-<p>At 12:44:59 UTC on 3 November, the collection job retrieved the power readings. At 12:45:01 the forecast job requested them again. Energinet rejected the second request with HTTP 429 (too many requests). I’d applied the same checks to data recovery and code deployment, so a failed forecast could block publication of readings I already had.</p>
-<p>I let the two steps share a fresh, complete response, keeping its original timestamp. A refresh could then publish the observations and keep the last valid forecast. Code deployments still had to pass the stricter checks. At 13:16 the next <a href={source+'docs/incident-2026-11-03.md'}>live check</a> reused 2,070 records with no second call.</p>
+<h2 id="tradeoff">Would I keep all three workers?</h2>
+<p>If I only needed solar forecasts for eastern Denmark, I’d start with <a href="/notes/forecasting-on-a-cpu/">the refitted LightGBM model</a>. Its October error averaged 31.74 MW. Running the ensemble brought that down to 31.63 MW. I wouldn’t maintain a second Python environment for a gain of about a tenth of a megawatt.</p>
+<p>The same workers also forecast demand. In eastern Denmark the ensemble reduced that error by 6.73 MW. For the first six hours, the two TinyTimeMixer variants together carried <a href="#demand-weights">45% of the weight</a>. Switching solar to a tree would still leave me running TinyTimeMixer for demand.</p>
+<p>Could the other models take over? To find out, I’d leave out both variants, refit the weights on the development months and compare the two versions on new dates. I’d want the simpler version to hold up on every affected task, including the second day.</p>
 
 <h2 id="ranges">What did the interval miss?</h2>
 <p>This is the forecast I published on 17 December. Move along the chart to see when measured demand in western Denmark fell outside the blue band. The orange dots mark those hours.</p>

@@ -41,7 +41,7 @@ export const shares:Share[]=[
   {route:'/', title:'Huayuan Song', accent:'Song', kind:'Portfolio', area:'Copenhagen, Denmark',
     summary:'Senior Data Scientist', art:'wind-figure', alt:'Huayuan Song, Senior Data Scientist in Copenhagen. A wind farm above a power forecast.'},
   {route:'/notes/',title:'Field notes',accent:'notes',kind:'Field notes',area:'Selected writing',
-    summary:'Experiments with forecasts, 3D scans, growth curves, language and maps.',art:'collection',alt:'Field notes by Huayuan Song, with a ranking chart, a storybook fox and offshore wind turbines.'},
+    summary:'How I choose models, test assumptions and handle failures.',art:'collection',alt:'Field notes by Huayuan Song, with a ranking chart, a storybook fox and offshore wind turbines.'},
   ...notes.map(n=>({
     route:'/notes/'+n.slug+'/',title:n.title,accent:accents[n.slug],area:n.area,kind:'Field note' as const,
     art:artFor(n.slug,n.image),summary:n.interactive?'Interactive':'',alt:n.title+' '+descriptions[n.slug]

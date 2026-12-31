@@ -10,7 +10,8 @@ const source='https://github.com/HuayuanSong/open-current/blob/44fb4ba/research/
   <div id="after-pick" class="prose" hidden>
     <h2>What changed across all ten candidates?</h2>
     <p data-finding></p>
-    <p>I chose <a href="/work/open-current/#weights">the ensemble</a> for all six tasks. It had the lowest October error on four. XGBoost did better on solar in western Denmark and TinyTimeMixer on demand in the east. I deployed the choices I’d saved at 08:47.</p>
+    <p>I chose <a href="/work/open-current/#weights">the ensemble</a> for all six tasks. It had the lowest error on all six in development and on four in October. XGBoost did better on solar in western Denmark and TinyTimeMixer on demand in the east. I deployed the choices I’d saved at 08:47.</p>
+    <p>That decision left me maintaining three workers in two Python environments. If you picked a simpler model for solar, I’d ask you <a href="/work/open-current/#tradeoff">what else you need those workers for</a>.</p>
 
     <h2>Could I run your model every half hour?</h2>
     <p>Before I could schedule a forecast, I needed to reproduce it. In a trial run, Chronos gave me different predictions for the same inputs after I reloaded the adapter. One run used training mode and the other used evaluation mode. I now set evaluation mode explicitly and compare the reloaded forecast with the one in memory.</p>

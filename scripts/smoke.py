@@ -14,6 +14,8 @@ routes.extend('work/'+name+'/' for name in cases)
 model = json.loads((Path(__file__).parents[1]/'src/data/experiment.json').read_text())
 errors = []
 share_images = set()
+reading_order = []
+passages = {}
 
 
 def local_asset(response):
@@ -167,6 +169,13 @@ with sync_playwright() as pw:
             page.set_viewport_size({"width":width,"height":920})
             if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
                 errors.append(('overflow',route,width))
+        if route.startswith('work/'):
+            for dest, title in passages.items():
+                if dest.startswith(route):
+                    assert page.locator('h2#'+dest.split('#')[1]).inner_text()==title
+        if route.startswith('notes/') and route!='notes/':
+            following = reading_order[(reading_order.index(route)+1) % len(reading_order)]
+            assert page.locator('a.next').get_attribute('href')=='/'+following
         if route == "":
             assert page.evaluate("!performance.getEntriesByType('resource').some(r => r.name.includes('.mp4'))")
             assert page.locator('#projects h3 a[href^="/work/"]').count()==len(cases)
@@ -221,8 +230,22 @@ with sync_playwright() as pw:
                 assert link.evaluate('el=>document.activeElement===el')
                 page.wait_for_selector('dialog video:not([src])',state='attached',timeout=2000)
         elif route=="notes/":
-            links=page.locator(".note-index a").evaluate_all("links=>links.map(a=>a.pathname.slice(1))")
-            assert set(links)=={r for r in routes if r.startswith('notes/') and r!='notes/'}
+            topics = page.locator('.note-index section').evaluate_all("els=>els.map(el=>'#'+el.id)")
+            jumps = page.locator('.note-index nav a').evaluate_all("els=>els.map(el=>el.hash)")
+            assert len(set(topics)) == 4 and jumps == topics
+            for link in page.locator('.note-index .entry').all():
+                dest = link.get_attribute('href').lstrip('/')
+                assert dest not in reading_order
+                reading_order.append(dest)
+                link.locator('img').evaluate('img=>img.decode()')
+                if dest.startswith('work/'):
+                    path, anchor = dest.split('#')
+                    assert path in routes and anchor
+                    passages[dest] = link.locator('h3').inner_text()
+            assert set(reading_order) == {r for r in routes if r.startswith('notes/') and r!='notes/'} | {
+                'work/open-current/#incident', 'work/open-current/#workers',
+                'work/storycut/#timing', 'work/storybell/#memory'
+            }
         elif route=="notes/missing-tooth/":
             assert not page.locator('a[data-film]').count()
             assert page.locator('.arch [data-recall]').inner_text()=='95.2%'
@@ -286,6 +309,10 @@ with sync_playwright() as pw:
                         assert list(map(float,page.locator('.blend tbody td:last-child').all_text_contents()))==expected
                         weights=[float(w[:-1]) for w in page.locator('.blend tbody td span').all_text_contents()]
                         assert all(abs(w-100*f)<=.051 for w,f in zip(weights,model['weights'][key][i]))
+            page.locator('a[href="#demand-weights"]').click()
+            assert [s.input_value() for s in page.locator('.blend select').all()]==['DK2','load','1']
+            weights=[float(w[:-1]) for w in page.locator('.blend tbody td span').all_text_contents()]
+            assert round(sum(w for name,w in zip(model['families'],weights) if name.startswith('ttm')))==45
             for series,misses in [('DK1wind',12),('DK2wind',6),('DK2load',1),('DK1load',10)]:
                 page.select_option('.band select',series)
                 assert page.locator('.band strong').inner_text()==str(misses)+' of 48 outside'
