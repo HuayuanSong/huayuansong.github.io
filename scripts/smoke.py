@@ -6,12 +6,13 @@ import sys
 from playwright.sync_api import sync_playwright
 
 url = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4397').rstrip('/')
-routes = ["", "notes/", "notes/aarhus/", "notes/the-red-jumper/",
+routes = ["", "notes/", "notes/would-you-ship-it/", "notes/aarhus/", "notes/the-red-jumper/",
           "notes/forecasting-on-a-cpu/", "notes/wind-forecast/"]
 cases = ['open-current','migration','teeth','storybell','findsong','storycut','haikool','naermad','fjord']
 routes.extend('work/'+name+'/' for name in cases)
 model = json.loads((Path(__file__).parents[1]/'src/data/experiment.json').read_text())
 errors = []
+share_images = set()
 
 
 def local_asset(response):
@@ -28,6 +29,70 @@ def button(name):
     return page.get_by_role('button', name=name, exact=True)
 
 
+def check_decision():
+    tasks = json.loads((Path(__file__).parents[1]/'src/data/decision.json').read_text())['tasks']
+    selector = page.locator('#decision select')
+    results = page.locator('.reveal')
+    submit = button('Reveal October')
+    assert selector.input_value() == 'DK2load'
+    assert submit.is_disabled() and results.is_hidden()
+    for task, data in tasks.items():
+        selector.select_option(task)
+        scores = data['scores']
+        dev = sorted(scores, key=lambda name: scores[name]['dev'])
+        test = sorted(scores, key=lambda name: scores[name]['test'])
+        assert page.locator('.candidate input').evaluate_all('els => els.map(e=>e.value)') == dev
+        assert page.locator('.candidate b').all_text_contents() == [f"{scores[name]['dev']:.2f}" for name in dev]
+        for name in scores:
+            assert results.is_hidden() and submit.is_disabled()
+            page.locator(f'input[name=model][value="{name}"]').check()
+            submit.click()
+            assert results.is_visible() and page.locator('#after-pick').is_visible()
+            assert results.locator('.after button').evaluate_all('els=>els.map(e=>e.dataset.family)') == test
+            assert results.locator('.after b').all_text_contents() == [f"{scores[t]['test']:.2f}" for t in test]
+            assert results.locator('.after .chosen').get_attribute('data-family') == name
+            assert results.locator('.after .mine,.after .chosen').count() == (1 if name == data['selected'] else 2)
+            assert page.locator('[data-finding]').inner_text() and page.locator('[data-cost]').inner_text()
+            button('Choose again').click()
+    selector.select_option('DK2load')
+    page.locator('[value="ttm"]').press('Space')
+    submit.press('Enter')
+    assert '64.00 MW' in page.locator('.verdict').inner_text() or 'lowest error' in page.locator('.verdict').inner_text()
+    for width in (320,375,390,540,580,581,680,761,820,1024,1440,1920):
+        page.set_viewport_size({'width':width,'height':920})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        assert results.locator('.ranking').evaluate("""panel=>{
+          const left=panel.querySelector('.before').getBoundingClientRect();
+          const right=panel.querySelector('.after').getBoundingClientRect();
+          const chart=panel.querySelector('svg').getBoundingClientRect();
+          const first=panel.querySelector('.before button').getBoundingClientRect();
+          return left.right<=chart.left && chart.right<=right.left &&
+                 Math.abs(chart.height-10*first.height)<1;
+        }"""), width
+    results.locator('.after button').last.click()
+    assert results.locator('button[aria-pressed=true]').count() == 2
+    button('Try another forecast').click()
+    assert selector.input_value() == 'DK1wind' and results.is_hidden() and submit.is_disabled()
+    print('Checked 60 forecast decisions', flush=True)
+
+
+def check_preview(route):
+    image = page.locator('meta[property="og:image"]').get_attribute('content')
+    assert image == page.locator('meta[name="twitter:image"]').get_attribute('content')
+    assert image.startswith('https://huayuansong.github.io/share/') and image not in share_images
+    assert page.locator('meta[property="og:image:alt"]').get_attribute('content')
+    assert page.locator('meta[property="og:url"]').get_attribute('content') == 'https://huayuansong.github.io/'+route
+    path = image.removeprefix('https://huayuansong.github.io')
+    size = page.evaluate("""async path=>{
+      const img=new Image();
+      img.src=path;
+      await img.decode();
+      return [img.naturalWidth,img.naturalHeight];
+    }""", path)
+    assert size == [1200,630], image
+    share_images.add(image)
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL") or None)
     page = browser.new_page(reduced_motion="reduce")
@@ -35,6 +100,7 @@ with sync_playwright() as pw:
     page.on("response", local_asset)
     for route in routes:
         visit(route)
+        check_preview(route)
         for width in (320,375,390,540,680,761,820,1024,1440,1920):
             page.set_viewport_size({"width":width,"height":920})
             if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
@@ -92,6 +158,8 @@ with sync_playwright() as pw:
                 page.keyboard.press('Escape')
                 assert link.evaluate('el=>document.activeElement===el')
                 page.wait_for_selector('dialog video:not([src])',state='attached',timeout=2000)
+        elif route=="notes/would-you-ship-it/":
+            check_decision()
         elif route=="notes/aarhus/":
             for age,net in [('18–24','+6,901'),('25–29','−2,529'),('All ages','+959')]:
                 button(age).click()

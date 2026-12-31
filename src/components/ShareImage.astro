@@ -1,0 +1,71 @@
+---
+import type {Share} from '../data/shares';
+import {sharePath} from '../data/shares';
+import ShareMap from './ShareMap.astro';
+import Terrain from './Terrain.astro';
+import Wind from './labs/Wind.astro';
+import Icon from './Icon.astro';
+interface Props { card:Share }
+const {card}=Astro.props;
+const home=card.route==='/';
+const note=card.kind==='Field note';
+const title=card.accent?card.title.slice(0,-card.accent.length).trimEnd():card.title;
+const compact=card.title.length>=13;
+const source=sharePath(card.route).split('/').pop();
+---
+<article class:list={['share-art',{home,writing:note,compact}]} data-image={source}>
+  <div class="copy">
+    <div class="by"><img width="52" height="52" src="/mark.svg" alt="" />{home?'Portfolio':'Huayuan Song'}</div>
+    <div class="center">
+      <h2>{title}{card.accent&&<> <em>{card.accent}</em></>}</h2>
+      {card.summary&&!note&&<p>{card.summary}</p>}
+    </div>
+    <div class="foot">
+      {card.kind==='Case study'&&<span>Case study</span>}
+      {note&&<span>{card.summary?'Interactive note':'Field note'}</span>}
+      {card.area} <Icon name="right" size={30}/>
+    </div>
+  </div>
+  <div class:list={['image',{cutout:card.art.startsWith('/scan')||card.art.includes('bag.'),picks:card.art.includes('picks.'),terrain:card.art==='terrain',geo:card.art.includes('map.'),cities:card.route==='/work/migration/'}]}>
+    {home?<Wind/>:card.route==='/work/migration/'?<ShareMap/>:card.art==='terrain'?<Terrain/>:card.art==='collection'?
+      <div class="stack">{['wind.svg','p1.webp','picks.svg'].map(a=><img alt="" src={'/art/'+a}/>)}</div>:
+      <img class="visual" src={card.art} alt=""/>}
+    {card.art.includes('map.')&&<div class="credit">© Statistics Denmark, CC BY 4.0<br/>© EuroGeographics for the administrative boundaries</div>}
+  </div>
+</article>
+<style>
+  .share-art{width:1200px;height:630px;position:relative;display:grid;grid-template-columns:55% 45%;overflow:hidden;background:var(--paper)}
+  .copy{display:grid;grid-template-rows:66px 1fr 54px;padding:49px 35px 48px 57px;z-index:1}
+  .by,.foot{display:flex;align-items:center;gap:17px}
+  .by{font-size:37px;font-weight:650;letter-spacing:-.05em}
+  .foot{font-size:28px;letter-spacing:-.032em;color:#39465c;font-weight:540;white-space:nowrap}
+  .foot span{display:inline-flex;align-items:center;gap:17px}
+  .foot span:after{content:'';height:6px;width:6px;border-radius:100%;background:#738096}
+  .foot :global(svg){color:var(--blue)}
+  .center{align-self:center}
+  h2{font-size:94px;font-weight:565;line-height:1.04;letter-spacing:-.065em;text-wrap:pretty;margin:0}
+  em{font:italic 400 1.12em/.95 var(--serif);color:var(--blue);letter-spacing:-.036em;white-space:nowrap}
+  .compact h2{font-size:83px}
+  .writing h2{font-size:77px;line-height:1.04;text-wrap:balance}
+  p{font-size:35px;font-weight:435;line-height:1.22;letter-spacing:-.033em;color:#3e475b;max-width:530px;text-wrap:pretty;margin-top:24px}
+  .image{position:relative;overflow:hidden;border-radius:24px;margin:42px 42px 42px 0}
+  .visual{position:absolute;width:100%;height:100%;object-fit:cover;display:block}
+  .cutout{background:#e2ebff}
+  .cutout img{object-fit:contain;padding:7px}
+  .picks{background:#dbe6ff}
+  .terrain{display:flex;align-items:center;margin-left:-45px;overflow:visible}
+  .terrain :global(figcaption){display:none}
+  .terrain :global(figure){width:100%}
+  .credit{font-size:18px;line-height:1.28;color:#5a2c20;background:#ffe4ba;position:absolute;inset:auto 0 0;text-align:center;padding:11px 8px;letter-spacing:-.02em}
+  .geo .visual{object-position:32% center}
+  .cities,.cities .credit{background:#f3edda;color:#2c3457}
+  .picks img{object-fit:contain;transform:rotate(-25deg) scale(.99)}
+  .home .image{overflow:visible;margin-left:-53px;align-content:center}
+  .home .image :global(.rotor){animation:none}
+  .home .image :global(button),.home .image :global(.read),.home .image :global(input){display:none}
+  .home h2{font-size:105px;line-height:.98}
+  .home h2 em{display:block;font-size:1.33em}
+  .stack{position:absolute;inset:0;display:grid;grid-template-rows:repeat(3,1fr);gap:10px}
+  .stack img{height:100%;width:100%;min-height:0;object-fit:cover}
+  .stack img:nth-child(2){object-position:50% 34%}
+</style>

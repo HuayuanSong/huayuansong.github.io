@@ -8,7 +8,7 @@ import {notes} from '../../data/work';
     {[...notes].sort((a,b)=>Number(b.project==="open-current")-Number(a.project==="open-current")).map(n=>
       <a href={'/notes/'+n.slug+'/'}>
         <img src={'/art/'+n.image} alt=""/>
-        <div><p class="meta">{n.area} <span>{n.minutes} min read</span></p><h2>{n.title}</h2><p>{n.summary}</p></div>
+        <div><p class="meta">{n.area} <span>{n.interactive?"Interactive · ":""}{n.minutes} min read</span></p><h2>{n.title}</h2><p>{n.summary}</p></div>
       </a>
     )}
   </section>

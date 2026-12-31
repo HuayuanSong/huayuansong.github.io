@@ -33,3 +33,14 @@ file('map','<rect width="800" height="490" fill="#ffb584"/>'+
  '</g><rect x="0" y="459" width="800" height="31" fill="#ffe4ba"/><text x="16" y="480" font-size="16" fill="#582c22" font-family="sans-serif">© Statistics Denmark, CC BY 4.0 · © EuroGeographics for the administrative boundaries</text>');
 file('ranges','<rect width="800" height="490" fill="#143a39"/>'+repeat(48,i=>path('M-10 '+(272+i*2)+'C184 '+(310-i*4)+' 270 650 448 '+(167+i*4)+'S740 '+(249-i*4)+' 850 '+(122+i*4),'#ccff9f',1.8))+
  repeat(20,i=>path('M-10 '+(200+i*3)+'Q148 '+(22+i*3)+' 299 '+(280+i*3)+'T650 '+(243+i*2)+'T830 '+(80+i*2),'#68b7db',1.6)));
+
+// An abstract rank chart. The article keeps the actual October ordering hidden.
+const inks=['#2c50d6','#5b7de2','#152c81','#7f9ced','#ec6837','#2d54e6','#19316e','#6486da'];
+const cross=[5,4,0,6,1,7,3,2];
+const linework=repeat(8,i=>{
+ const start=61+53*i,end=61+53*cross[i],tint=inks[i];
+ const curve='M104 '+start+'C370 '+start+' 411 '+end+' 696 '+end;
+ return path(curve,'#e1eaff',18)+path(curve,tint,10)+
+   [[104,start],[696,end]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="14" fill="#ecf1ff" stroke="'+tint+'" stroke-width="7"/>').join('');
+});
+file('picks','<defs><pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#879ed8"/></pattern></defs><rect width="800" height="490" fill="#dbe6ff"/><rect width="800" height="490" fill="url(#grid)"/>'+linework);

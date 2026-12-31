@@ -1,0 +1,17 @@
+---
+import moves from '../data/moves.json';
+const {areas,origin,city,age}=moves;
+const start=areas[origin];
+const top=age[0].links.map((moves,i)=>({moves,i})).sort((a,b)=>b.moves-a.moves).slice(0,30);
+const colors=['#ffc16f','#acd7d2','#728bd6','#e98362'];
+---
+<svg viewBox="58 43 640 610" width="498" height="478" aria-hidden="true">
+  <rect x="58" y="43" width="640" height="610" fill="#f3edda"/>
+  {areas.map((a,i)=><path d={a.path} fill={colors[age[0].groups[i]]} stroke="#fdfcf8" stroke-width="1.6"/>)}
+  {top.map(({i,moves})=>{
+    const point=areas[i],dx=point.x-start.x,dy=point.y-start.y;
+    return <path d={'M'+start.x+' '+start.y+'q'+(dx*.5+dy*.3)+' '+(dy*.5-dx*.3)+' '+dx+' '+dy}
+      fill="none" stroke="#1b3373" stroke-width={Math.sqrt(moves)*.075} opacity={i===city?1:.64}/>;
+  })}
+  {[start,areas[city]].map(a=><circle cx={a.x} cy={a.y} r="9" stroke="#fff4dd" stroke-width="4" fill="#1b3373"/>)}
+</svg>

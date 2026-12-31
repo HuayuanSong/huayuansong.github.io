@@ -1,0 +1,129 @@
+---
+import Icon from '../Icon.astro';
+import {names,scenarios,rank} from '../../data/decision';
+import snapshot from '../../data/decision.json';
+const models=rank('DK2load','dev');
+---
+<section id="decision" aria-label="Model decision">
+  <div class="topline">
+    <strong class="fig-name" tabindex="-1" id="step">Choose a model</strong>
+    <select aria-label="Choose a forecasting task" autocomplete="off">
+      {Object.entries(scenarios).map(([id,label])=><option value={id}>{label}</option>)}
+    </select>
+  </div>
+  <form autocomplete="off">
+    <p class="instruction" id="instructions">Your job runs every half hour on a CPU and forecasts 48 hours ahead. Compare the validation scores below. Lower mean absolute error is better.</p>
+    <div class="head"><span>Model</span><span>Jun–Sep</span><span>MAE (MW)</span></div>
+    <div class="candidates" role="radiogroup" aria-labelledby="step" aria-describedby="instructions">
+      {models.map(m=><label class="candidate">
+        <input type="radio" name="model" value={m} required/>
+        <span>{names[m]}</span>
+        <span class="meter" aria-hidden="true"><i></i></span>
+        <b>{snapshot.tasks.DK2load.scores[m].dev.toFixed(2)}</b>
+      </label>)}
+    </div>
+    <p class="caveat prior">I used these same June–September forecasts to fit the ensemble weights. That gives the ensemble an advantage here.</p>
+    <div class="pick">
+      <p class="hint" aria-live="polite">Select a model to see how it works.</p>
+      <button class="watch" type="submit" disabled>Reveal October <Icon name="right" size={18}/></button>
+    </div>
+  </form>
+  <section class="reveal" aria-label="October results" hidden>
+    <p class="verdict" aria-live="polite"></p>
+    <div class="rank-head"><span>Jun–Sep · MW</span><span>October · MW</span></div>
+    <div class="ranking">
+      <div class="before"></div>
+      <svg viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true">
+        {models.map(()=><path fill="none" vector-effect="non-scaling-stroke" />)}
+      </svg>
+      <div class="after"></div>
+    </div>
+    <p class="inspect" aria-live="polite"></p>
+    <p class="caveat">Lines connect the same model across both rankings. Select a name to trace it. October had 13 complete forecast starts per region. The 48-hour windows overlap.</p>
+    <div class="again">
+      <button type="button" class="reset"><Icon name="left" size={17}/> Choose again</button>
+      <button type="button" class="another">Try another forecast <Icon name="right" size={17}/></button>
+    </div>
+  </section>
+  <noscript>Turn on JavaScript to make a pick, or use the results linked below.</noscript>
+</section>
+<script>
+  import '../../visuals/decision';
+</script>
+<style>
+  #decision{margin:34px auto 42px;background:#edf1fa;border:1px solid #dfe4f1;border-radius:14px;padding:27px 34px 25px;font-size:17px;line-height:1.45;letter-spacing:-.014em;scroll-margin-top:12px}
+  .topline,.pick,.rank-head,.again,.again button,.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  #step{font-size:clamp(23px,2.1vw,30px);margin:0;outline:none;letter-spacing:-.048em}
+  select{font:550 16px 'DM Sans Variable',sans-serif;color:var(--ink);background:#fafbff;border:1px solid #bdc9df;border-radius:7px;min-height:43px;padding:6px 12px;cursor:pointer}
+  .instruction,.verdict{margin:14px 0 20px;max-width:620px}
+  .verdict{max-width:none;line-height:1.48;font-size:19px;letter-spacing:-.025em}
+  .head,.rank-head{font-size:14px;color:#4b5977;padding:0 12px 9px}
+  .head span:nth-child(2){margin-left:auto;margin-right:10px}
+  .candidate{display:grid;grid-template-columns:20px minmax(172px,.76fr) 1fr 54px;align-items:center;gap:12px;cursor:pointer;min-height:43px;padding:5px 12px;border-top:1px solid #cfd7e6;font-weight:510}
+  .candidate b{font-variant-numeric:tabular-nums;font-weight:560;text-align:right}
+  input{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+  .meter{height:6px;background:#dce4f6;border-radius:5px}
+  .meter i{height:100%;display:block;background:#91aaf0;border-radius:5px}
+  .candidate:has(:checked){background:#dce6ff;color:#1336b8}
+  .candidate:has(:checked) i{background:var(--blue)}
+  .pick{border-top:1px solid #cfd7e6;padding-top:18px;gap:26px}
+  .hint{font-size:16px;max-width:490px;color:#354368;min-height:3em;align-content:center}
+  .watch{white-space:nowrap;flex-shrink:0;font-size:16px;padding:13px 20px;background:var(--blue)}
+  .watch:disabled{background:#586681;cursor:default}
+  .watch:hover{color:white}
+  .caveat{color:#4d5871;line-height:1.46;font-size:15px;margin-top:18px}
+  .prior{margin:0 0 16px;padding:13px 10px 0;border-top:1px solid #cfd7e6}
+  .rank-head{padding-inline:0;border-bottom:1px solid #c9d2e6}
+  .ranking{position:relative;display:grid;grid-template-columns:31% 1fr 31%;align-items:stretch;gap:8px;margin:5px 0}
+  .after{grid-column:3}
+  .ranking svg{position:absolute;grid-area:1/2/2/3;inset:0;width:100%;height:100%;overflow:visible}
+  .ranking path{transition:stroke .14s,stroke-width .14s}
+  .reveal:not([hidden]){animation:appear .24s var(--ease-out)}
+  @keyframes appear{from{opacity:0;transform:translateY(4px)}}
+  .ranking path{stroke:#adbbd7;stroke-width:1.8}
+  .ranking path.mine{stroke:#c05724;stroke-width:3}
+  .ranking path.chosen{stroke:#244bdd;stroke-width:3.5}
+  .ranking path.traced{stroke:#152347;stroke-width:3}
+  .ranking :global(button){display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;height:40px;font-size:15px;line-height:1.15;text-align:left;color:#384667}
+  .ranking .after :global(button){flex-direction:row-reverse;text-align:right}
+  .ranking :global(b){font-variant-numeric:tabular-nums;font-weight:510}
+  .ranking :global(button.mine){color:#a44316}
+  .ranking :global(button.chosen){color:#1d42ce}
+  .ranking :global(button.mine),.ranking :global(button.chosen),.ranking :global(button[aria-pressed=true]){font-weight:680}
+  .ranking :global(button[aria-pressed=true]){text-decoration:underline;text-underline-offset:3px}
+  .inspect{border-top:1px solid #c9d2e6;padding-top:15px;color:#213e89;font-weight:550;min-height:3em}
+  .again{padding-top:16px;border-top:1px solid #c9d2e6;margin-top:18px}
+  .again button{color:#1e3cad;min-height:38px;gap:6px;font-size:16px;font-weight:580}
+  @media(hover:hover) and (pointer:fine){
+    .candidate:hover{background:#e2eafe}
+    .watch:not(:disabled):hover{background:#142a8e}
+    .ranking :global(button:hover),.again button:hover{color:var(--blue)}
+  }
+  @media(max-width:770px){
+    #decision{padding:21px 17px;margin-inline:-9px;font-size:16px}
+    .candidate{gap:9px;padding-inline:5px;font-size:15px}
+    .head{padding-inline:5px;font-size:13px}
+    .ranking{grid-template-columns:34% 1fr 34%;gap:5px}
+    .ranking :global(button){font-size:14px}
+    .pick{gap:14px}.hint{font-size:15px}
+  }
+  @media(max-width:580px){
+    .topline,.pick{align-items:stretch;flex-direction:column;gap:12px}
+    .instruction{margin:12px 0 15px}
+    .head{gap:6px}.head span:nth-child(2){margin:0 0 0 auto}
+    .candidate{grid-template-columns:17px minmax(0,auto) 1fr 50px;min-height:44px;gap:7px;font-size:14px}
+    .candidate>span:nth-child(2){width:145px}
+    .meter{height:5px}
+    .watch{justify-content:center;width:100%}.hint{min-height:0}
+    .caveat{font-size:14px;margin-top:14px}.prior{margin-top:0;padding-inline:0}
+    .ranking{grid-template-columns:32% auto 32%}
+    .ranking :global(button),.ranking .after :global(button){flex-direction:column;align-items:start;gap:1px;justify-content:center;height:49px;font-size:13px}
+    .ranking .after :global(button){align-items:end}
+    .ranking :global(b){font-size:12px}
+    .verdict{font-size:17px}
+    .again{flex-wrap:wrap;gap:0 8px}.again button{font-size:14px}
+    .rank-head{font-size:13px}
+    .inspect{font-size:15px}
+  }
+  @media(max-width:360px){.meter{visibility:hidden}.candidate>span:nth-child(2){width:auto}.candidate{grid-template-columns:17px 1fr 0 46px;gap:4px}.ranking :global(button),.ranking .after :global(button){font-size:12px;height:55px}}
+</style>

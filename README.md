@@ -2,7 +2,7 @@
 
 [Portfolio and field notes](https://huayuansong.github.io/) · Copenhagen, Denmark
 
-A static Astro site with nine project case studies and four field notes. The homepage lets readers inspect a two-day power forecast, rotate a labeled dental scan, trace migration routes, turn a storybook’s pages and explore an archived prediction interval.
+A static Astro site with nine project case studies and five field notes. The homepage lets readers inspect a two-day power forecast, rotate a labeled dental scan, trace migration routes, turn a storybook’s pages and explore an archived prediction interval.
 
 Each case study has a diagram and an example readers can try. The Open Current page includes a weather ablation, 18 sets of ensemble weights and measured CPU worker timings.
 
@@ -26,9 +26,16 @@ To run the optional browser checks, install Python Playwright, start a preview a
 BROWSER_CHANNEL=chrome python3 scripts/smoke.py http://127.0.0.1:4321
 ```
 
+## The forecasting exercise and link previews
+
+- `/notes/would-you-ship-it/` replays the October 2026 decision. Ten candidates cover six forecasting tasks. Each pick stays in the browser. The main article compares the saved choice, the reader’s pick and October’s lowest error.
+- `python3 scripts/decision.py` extracts the published development scores, October test scores and CPU measurements from a sibling Open Current checkout at `44fb4ba`. It checks the original saved selection against the evaluation log. The build reads the resulting snapshot from `src/data/decision.json`.
+- Social images live in `public/share/`. Run `BROWSER_CHANNEL=chrome python3 scripts/social.py http://127.0.0.1:4321` against the Astro development server to regenerate them. The generator uses Python Playwright, the site’s fonts, original illustrations and project art.
+- Visit `/share-previews/` on that local server to review the images. The gallery and rendering page are development routes only. The static build includes the 1200 × 630 JPEGs and page-specific Open Graph metadata.
+
 ## Editing
 
-- Add a note in `src/pages/notes/` and list it in `src/data/work.ts`. The two Open Current posts link to each other.
+- Add a note in `src/pages/notes/` and list it in `src/data/work.ts`. The homepage features the first three distinct projects in that list.
 - Project listings, video filenames and career entries live in `src/data/work.ts`. Each project ID also has an entry in `src/data/cases.ts`. The route template is `src/pages/work/[id].astro`. The interactive figures live in `src/components/labs/`.
 - Data figures use checked-in snapshots. Neither the build nor the reader’s browser needs to access a model, API or private data. The December charts are historical.
 - `scripts/snapshot.py` documents the data transformations. To reproduce them, keep the linked project snapshots alongside this repo and pass the archived 31 December 2026 Open Current forecast-state gzip as the first argument. The public state file rolls forward. Keep the existing extracts for the articles when newer observations appear.

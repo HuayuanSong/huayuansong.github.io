@@ -1,8 +1,9 @@
 ---
 import model from '../../data/experiment.json';
-const models=['Original model','Refitted tree','Ridge','LightGBM','XGBoost','Chronos-2 · zero-shot','Chronos-2 · LoRA','TTM · raw','TTM · scaled'];
+import {names as modelNames} from '../../data/decision';
 const scores=model.score.DK1wind;
 const names=model.families as (keyof typeof scores)[];
+const models=names.map(name=>modelNames[name]);
 ---
 <figure class="blend">
   <strong class="fig-name">Which models got a vote?</strong>

@@ -17,6 +17,8 @@ export const projects = [
 ];
 
 export const notes = [
+  { slug:"would-you-ship-it", title:"Would you have shipped this model?", area:"Open Current", minutes:4, image:"picks.svg", project:"open-current", interactive:true,
+    summary:"Choose a power forecast using the same ten candidates I tested. Open October’s results, compare your pick with mine and see what it cost to run." },
   { slug:"forecasting-on-a-cpu", title:"Did I need a bigger model or fresher data?", area:"Open Current", minutes:4, image:"wind.svg", project:"open-current",
     summary:"I tried boosted trees, Chronos-2 and TinyTimeMixer on Danish power forecasts. A refitted tree changed how I read the results." },
   { slug:"aarhus", title:"How did Aarhus gain 959 residents?", area:"Denmark in Motion", minutes:2, image:"map.svg", project:"migration",

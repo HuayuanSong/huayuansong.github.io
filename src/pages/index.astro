@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import Showcase from "../components/Showcase.astro";
 import Work from '../components/Work.astro';
 import {notes, jobs, linkedin} from '../data/work';
+const featured=notes.filter((note,i)=>notes.findIndex(n=>n.project===note.project)===i).slice(0,3);
 ---
 <Base>
   <div class="wrap">
@@ -25,9 +26,9 @@ import {notes, jobs, linkedin} from '../data/work';
         <a class="text-link" href="/notes/">All notes <Icon name="right" size={18}/></a>
       </div>
       <div class="featured">
-        {notes.slice(0,3).map(note=><a href={'/notes/'+note.slug+'/'} class="note">
+        {featured.map(note=><a href={'/notes/'+note.slug+'/'} class="note">
           <div class="cover"><img src={'/art/'+note.image} alt=""/></div>
-          <div class="meta">{note.area}<span>{note.minutes} min read</span></div>
+          <div class="meta">{note.area}<span>{note.interactive?"Interactive":note.minutes+" min read"}</span></div>
           <h3>{note.title}</h3>
         </a>)}
       </div>
