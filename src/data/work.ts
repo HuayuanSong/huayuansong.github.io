@@ -5,15 +5,15 @@ const space = "https://huggingface.co/spaces/huathedev/";
 const pages = "https://huayuansong.github.io/";
 
 export const projects = [
-  { title:"Open Current", id:"open-current", repo:"open-current", app:pages+"open-current/", area:"Forecasting", question:"Can I keep a two-day power forecast up to date on a CPU?", image:"wind.svg", duration:"0:36" },
-  { title:"Denmark in Motion", id:"migration", repo:"denmark-in-motion", app:pages+"denmark-in-motion/", area:"Data visualization", question:"Which towns do people move between?", image:"map.svg", duration:"0:40" },
-  { title:"Storybell", id:"storybell", repo:"storybell", app:space+"storybell", area:"Generative AI", question:"How do I fit a writer, illustrator and narrator on a laptop?", image:"p1.webp", duration:"0:52" },
-  { title:"3D tooth segmentation", id:"teeth", repo:"TeethSegFront", app:space+"3D-Teeth-Scan-Semantic-Segmentation-with-MeshSegNet", area:"Computer vision", question:"Where does one tooth end and the next begin?", image:"teeth.jpg", duration:"" },
-  { title:"Fjord Salmon Lab", id:"fjord", repo:"fjord-salmon-lab", app:pages+"fjord-salmon-lab/", area:"Simulation", question:"Run the same season with warmer water.", image:"fjord.jpg", duration:"0:38" },
-  { title:"Nærmad", id:"naermad", repo:"naermad", app:pages+"naermad/", area:"Generative AI", question:"What will I pay for the discounted items in an AI recipe?", image:"bag.webp", duration:"0:35" },
-  { title:"FindYourSong", id:"findsong", repo:"findsong", app:space+"spotify-song-recommender-working", area:"Recommenders", question:"Find a track with a similar sound.", image:"findsong.jpg", duration:"0:14" },
-  { title:"StoryCut", id:"storycut", repo:"storycut", app:space+"storycut", area:"Generative AI", question:"Can I catch a timing problem before I spend GPU time on video?", image:"storycut.jpg", duration:"0:39" },
-  { title:"HaiKool", id:"haikool", repo:"haikool", app:space+"haikool-haiku-poem-image-generator", area:"Generative AI", question:"Can a language model count syllables?", image:"lake.webp", duration:"0:15" },
+  { title:"Open Current", id:"open-current", repo:"open-current", app:pages+"open-current/", area:"Forecasting", methods:["Time-series forecasting","Ensemble learning"], question:"Can I keep a two-day power forecast up to date on a CPU?", image:"wind.svg", duration:"0:36" },
+  { title:"Denmark in Motion", id:"migration", repo:"denmark-in-motion", app:pages+"denmark-in-motion/", area:"Data visualization", methods:["Network science","Spatial analysis"], question:"Which towns do people move between?", image:"map.svg", duration:"0:40" },
+  { title:"3D tooth segmentation", id:"teeth", repo:"TeethSegFront", app:space+"3D-Teeth-Scan-Semantic-Segmentation-with-MeshSegNet", area:"Computer vision", methods:["Geometric deep learning","Computer vision"], question:"Where does one tooth end and the next begin?", image:"teeth.jpg", duration:"" },
+  { title:"Storybell", id:"storybell", repo:"storybell", app:space+"storybell", area:"Generative AI", methods:["Multimodal generation","Speech synthesis"], question:"How do I fit a writer, illustrator and narrator on a laptop?", image:"p1.webp", duration:"0:52" },
+  { title:"Fjord Salmon Lab", id:"fjord", repo:"fjord-salmon-lab", app:pages+"fjord-salmon-lab/", area:"Simulation", methods:["Mathematical modeling","Simulation"], question:"Run the same season with warmer water.", image:"fjord.jpg", duration:"0:38" },
+  { title:"Nærmad", id:"naermad", repo:"naermad", app:pages+"naermad/", area:"Generative AI", methods:["Language models","Structured generation"], question:"What will I pay for the discounted items in an AI recipe?", image:"bag.webp", duration:"0:35" },
+  { title:"FindYourSong", id:"findsong", repo:"findsong", app:space+"spotify-song-recommender-working", area:"Recommenders", methods:["Recommender systems","Similarity search"], question:"Find a track with a similar sound.", image:"findsong.jpg", duration:"0:14" },
+  { title:"StoryCut", id:"storycut", repo:"storycut", app:space+"storycut", area:"Generative AI", methods:["Multimodal generation","Video synthesis"], question:"Can I catch a timing problem before I spend GPU time on video?", image:"storycut.jpg", duration:"0:39" },
+  { title:"HaiKool", id:"haikool", repo:"haikool", app:space+"haikool-haiku-poem-image-generator", area:"Generative AI", methods:["Language models","Constrained decoding"], question:"Can a language model count syllables?", image:"lake.webp", duration:"0:15" },
 ];
 
 export const notes = [

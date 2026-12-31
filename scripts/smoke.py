@@ -9,7 +9,7 @@ url = (sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4397').rstrip('/')
 routes = ["", "notes/", "notes/would-you-ship-it/", "notes/aarhus/", "notes/the-red-jumper/",
           "notes/forecasting-on-a-cpu/", "notes/wind-forecast/", "notes/missing-tooth/",
           "notes/one-weigh-in/", "notes/eight-extra-syllables/"]
-cases = ['open-current','migration','teeth','storybell','findsong','storycut','haikool','naermad','fjord']
+cases = ['open-current','migration','teeth','storybell','fjord','naermad','findsong','storycut','haikool']
 routes.extend('work/'+name+'/' for name in cases)
 model = json.loads((Path(__file__).parents[1]/'src/data/experiment.json').read_text())
 errors = []
@@ -189,6 +189,8 @@ with sync_playwright() as pw:
             if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
                 errors.append(('overflow',route,width))
         if route.startswith('work/'):
+            following = cases[(cases.index(route.split('/')[1])+1) % len(cases)]
+            assert page.locator('a.next').get_attribute('href')==f'/work/{following}/'
             for dest, title in passages.items():
                 if dest.startswith(route):
                     assert page.locator('h2#'+dest.split('#')[1]).inner_text()==title
@@ -197,7 +199,14 @@ with sync_playwright() as pw:
             assert page.locator('a.next').get_attribute('href')=='/'+following
         if route == "":
             assert page.evaluate("!performance.getEntriesByType('resource').some(r => r.name.includes('.mp4'))")
-            assert page.locator('#projects h3 a[href^="/work/"]').count()==len(cases)
+            assert page.locator('#projects button').count()==0
+            rows = page.locator('#projects li:visible')
+            links = rows.locator('h3 a').evaluate_all("els=>els.map(el=>el.pathname)")
+            assert links==[f'/work/{name}/' for name in cases]
+            for row in rows.all():
+                methods = row.locator('.methods span:visible').all_text_contents()
+                assert len(set(methods))==2 and all(methods)
+                assert row.locator('.methods + p').inner_text().strip()
             assert not page.evaluate("performance.getEntriesByType('resource').some(r => r.name.includes('/scan/'))")
             button('About the wind forecast').click()
             assert page.locator('#wind-guide').is_visible()
@@ -229,9 +238,6 @@ with sync_playwright() as pw:
             assert page.locator('.band').is_visible()
             button('Next example').press('ArrowRight')
             assert page.locator('.sea').is_visible()
-            for name,count in [('Visualization',2),('Generative AI',4),('Predictive ML',3),('All',9)]:
-                button(name).click()
-                assert page.locator("[data-area]:visible").count()==count
             for label, destination in [('Explore projects', '#projects'),
                                        ('Try an experiment', '/notes/would-you-ship-it/'),
                                        ('Read field notes', '/notes/')]:
