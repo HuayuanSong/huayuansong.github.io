@@ -1,0 +1,54 @@
+---
+import scores from '../data/scores.json';
+const cases = (["wind","solar","load"] as const).map(target=>({target, rows:scores.filter(x=>x.target===target)}));
+---
+<figure class="comparison">
+  <span class="fig-name">How much did the ensemble cut error?</span>
+  <div class="switch" role="group" aria-label="Comparison baseline">
+    <span>Compare with</span>
+    <button aria-pressed="true" data-baseline="original">Original models</button>
+    <button aria-pressed="false" data-baseline="refit">Refitted tree</button>
+  </div>
+  <div aria-live="polite">
+    {cases.map(({target,rows})=><div class="group">
+      <span>{target==='load'?'Demand':target==='solar'?'Solar':'Wind'}</span>
+      <div>{rows.map(row=>
+        <div class="score" data-score={JSON.stringify(row)}>
+          <span>{row.area==='DK1'?'West':'East'}</span>
+          <div class="track"><div style={'transform:scaleX('+((1-row.blend/row.original)/.30)+')'}></div></div>
+          <strong>{((1-row.blend/row.original)*100).toFixed(1)}%</strong>
+          <small>{row.original.toFixed(1)} → {row.blend.toFixed(1)} MW</small>
+        </div>)}</div>
+    </div>)}
+  </div>
+  <figcaption>October 2026. Each bar shows the percentage reduction in mean absolute error. The figures in MW give the baseline error followed by the ensemble error. Both use the same 13 forecast dates in each region.</figcaption>
+</figure>
+<script>
+  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-baseline]');
+  const rows=document.querySelectorAll<HTMLElement>('[data-score]');
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    rows.forEach(el=>{
+      const row=JSON.parse(el.dataset.score!);
+      const base=row[button.dataset.baseline!];
+      const reduction=1-row.blend/base;
+      el.querySelector('strong')!.textContent=(reduction*100).toFixed(1)+'%';
+      el.querySelector('small')!.textContent=base.toFixed(1)+' → '+row.blend.toFixed(1)+' MW';
+      el.querySelector<HTMLElement>('.track div')!.style.transform='scaleX('+reduction/.30+')';
+    });
+  }));
+</script>
+<style>
+  .switch span{color:var(--muted);font-weight:400}
+  .group{display:grid;grid-template-columns:96px auto;align-items:center;border-top:1px solid #c7cdda;padding:11px 0;font-size:17px;font-variant-numeric:tabular-nums}
+  .group>span{font-weight:600}
+  .score{display:grid;align-items:center;grid-template-columns:46px auto 66px 159px;gap:11px;padding:5px 0}
+  .score strong,.score small{text-align:right}
+  .score small{color:#4b5467;letter-spacing:-.02em;font-size:15px}
+  .track{height:13px;background:#d7deee}
+  .track div{background:var(--blue);height:100%;transform-origin:left center}
+  @media(max-width:700px){
+    .group{grid-template-columns:1fr;font-size:16px}.score{grid-template-columns:40px 1fr 54px;gap:0 9px}
+    .score small{grid-column:2/4;font-size:13px}.switch span{display:none}
+  }
+</style>

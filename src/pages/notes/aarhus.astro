@@ -1,0 +1,70 @@
+---
+import Note from '../../layouts/Note.astro';
+import moves from '../../data/moves.json';
+const colors=['#267a9d','#d86a3d','#50845b','#7255ac','#bc4569'];
+const group=moves.age[0];
+---
+<Note slug="aarhus">
+  <p>In 2025, 2,252 people moved from Aarhus to Copenhagen. Only 1,361 went the other way. I was looking at a deficit of 891 on that route and a gain of 959 for Aarhus on the very same screen.</p>
+  <p>Both numbers are for moves inside Denmark. Births, deaths and international migration have nothing to do with the difference. It’s all in the other routes.</p>
+  <p>Of the 21,154 moves into Aarhus, 19,793 came from somewhere other than Copenhagen. And of the 20,195 moves out, 17,943 went somewhere else. Take the difference and you get a surplus of 1,850 on those other routes. That’s enough to cover the 891 and leave 959.</p>
+
+  <h2>Now change the age group</h2>
+  <p>Try switching from ages 18–24 to 25–29. Keep an eye on the balance for Aarhus, then look at what happens to the colors on the map.</p>
+  <figure id="movement">
+    <strong class="fig-name">Who moves to Aarhus?</strong>
+    <div role="group" aria-label="Age at move" class="switch">
+      {moves.age.map((a,i)=><button aria-pressed={i===0?"true":"false"} data-age={JSON.stringify(a)}>{a.name}</button>)}
+    </div>
+    <div class="map-grid">
+      <svg viewBox="50 28 810 670" role="img" aria-label="Municipalities colored by how often residents move between them. The labeled dot marks Aarhus.">
+        {moves.areas.map((a,i)=><path d={a.path} fill={colors[group.groups[i]]} stroke="#eff1f5" stroke-width="1.45" data-municipality><title>{a.name}</title></path>)}
+        <path d="M283 359L359 316H400" stroke-width="3" stroke="#181925" fill="none"/>
+        <circle cx="283" cy="359" r="10" stroke="white" stroke-width="4" fill="#141728"/>
+        <text x="414" y="327" font-size="35" font-weight="600" fill="#151923">Aarhus</text>
+      </svg>
+      <dl aria-live="polite">
+        <div><dt>Into Aarhus</dt><dd id="ins">21,154</dd></div>
+        <div><dt>Out of Aarhus</dt><dd id="outs">20,195</dd></div>
+        <div><dt>Net moves</dt><dd id="net">+959</dd></div>
+        <div><dt>Groups in Denmark</dt><dd id="count">4</dd></div>
+      </dl>
+    </div>
+    <p id="within" aria-live="polite">73.4% of moves stayed within a group.</p>
+    <figcaption>Domestic moves in 2025. Each color identifies one group for the selected ages. The colors don’t track the same groups across views. Data © Statistics Denmark, <a href="https://www.statbank.dk/FLY66">FLY66</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © EuroGeographics for the administrative boundaries.</figcaption>
+  </figure>
+
+  <p>Aarhus gained 6,901 residents aged 18–24 through domestic moves and lost 2,529 aged 25–29. It’s tempting to tell a story about students arriving for university and leaving when they graduate. These numbers can’t tell me that. They’re counts of moves in a single year. I can’t follow the same people from one age group into the next.</p>
+
+  <h2>When it makes sense to throw away direction</h2>
+  <p>For the balance, 2,252 minus 1,361 was the calculation I needed. For the map, I added them. The 3,613 moves between Aarhus and Copenhagen measure the strength of the connection. Two towns could exchange thousands of people and have a net balance of zero. I’d lose that connection entirely if I used net moves.</p>
+  <p>I made a network with one node per municipality, plus Christiansø. The weight on each connection is the number of moves in both directions. I used the Louvain algorithm to find groups with more movement inside them than you’d expect from how much each place moves overall.</p>
+  <p>I never told it which towns share a border. That’s the bit I like about this map. Much of the geography comes back anyway.</p>
+  <p slot="sources">The <a href="https://github.com/HuayuanSong/denmark-in-motion/blob/c2a7f55/dist/data/2025.json">2025 counts and group assignments</a> are part of the published snapshot. The <a href="https://github.com/HuayuanSong/denmark-in-motion/blob/c2a7f55/README.md#sources-and-licences">source notes</a> cover geography and reuse.</p>
+</Note>
+<script define:vars={{colors}}>
+  const buttons=document.querySelectorAll('[data-age]');
+  const areas=document.querySelectorAll('[data-municipality]');
+  const text=(id,value)=>{document.getElementById(id).textContent=value};
+  const format=n=>n.toLocaleString('en-US');
+  buttons.forEach(b=>b.addEventListener('click',()=>{
+    const a=JSON.parse(b.dataset.age);
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(b===btn)));
+    areas.forEach((v,i)=>v.setAttribute('fill',colors[a.groups[i]]));
+    text('ins',format(a.inbound));
+    text('outs',format(a.outbound));
+    const delta=a.inbound-a.outbound;
+    text('net',(delta>=0?'+':'−')+format(Math.abs(delta)));
+    text('count',new Set(a.groups).size);
+    text('within',(100*a.within/a.total).toFixed(1)+'% of moves stayed within a group.');
+  }));
+</script>
+<style>
+  .map-grid{display:grid;grid-template-columns:1fr 30%;gap:15px;align-items:center}
+  .map-grid svg{display:block;width:100%}
+  dl{margin:0}dl div{padding:10px 0;border-bottom:1px solid #cbd1db}
+  dt{font-size:15px;color:var(--muted)}
+  dd{margin:0;font-weight:600;letter-spacing:-.04em;font-size:28px;line-height:1.13}
+  #net{color:var(--blue)}#within{font-size:18px;margin:17px 0 0}
+  @media(max-width:640px){.map-grid{display:block}dl{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}dt{font-size:14px}dd{font-size:23px}}
+</style>

@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/global.css';
+import { github, linkedin, hf } from '../data/work';
+import Icon from '../components/Icon.astro';
+interface Props {title?:string; description?:string}
+const {title,description="I'm Huayuan Song, a senior data scientist in Copenhagen. Experiments in electricity forecasting, network science and generative AI."}=Astro.props;
+const pageTitle=title ? title+' — Huayuan Song' : 'Huayuan Song — Senior Data Scientist';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{pageTitle}</title><meta name="description" content={description}/>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml"/>
+  <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>
+  <meta property="og:title" content={pageTitle}/><meta property="og:description" content={description}/>
+  <meta property="og:image" content={new URL('/art/reel.jpg',Astro.site)}/>
+  <meta name="theme-color" content="#faf9f5"/>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class:list={["wrap","mast",{"inner":title}]}>
+    <a class="brand" href="/" aria-label="Huayuan Song, home"><img src="/mark.svg" width="42" height="42" alt=""/><span>Huayuan Song</span></a>
+    <nav aria-label="Primary">
+      <a href="/#notes">Notes</a><a href="/#projects">Projects</a><a href="/#about">About</a>
+    </nav>
+    <div class="social">
+      <a href={github} aria-label="GitHub" title="GitHub"><Icon name="github" size={22}/></a>
+      <a href={linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" size={21}/></a>
+    </div>
+  </header>
+  <main id="main"><slot/></main>
+  <footer class="wrap">
+    <div class="links"><a href={github}>GitHub <Icon name="external" size={15}/></a><a href={hf}>Hugging Face <Icon name="external" size={15}/></a><a href={linkedin}>LinkedIn <Icon name="external" size={15}/></a></div>
+    <a href="#top" aria-label="Back to top"><span>Back to top</span> <Icon name="up"/></a>
+  </footer>
+  <dialog aria-labelledby="video-title" id="viewer">
+    <div class="viewer-top"><strong id="video-title"></strong><button autofocus aria-label="Close video"><Icon name="close" size={23}/></button></div>
+    <video controls playsinline preload="none"></video>
+    <div class="viewer-foot"><span></span><a download>Download MP4 <Icon name="down" size={14}/></a></div>
+  </dialog>
+  <script>
+    const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+    const video = viewer.querySelector('video')!;
+    const download = viewer.querySelector('a')!;
+    const title = document.querySelector('#video-title')!;
+    let trigger:HTMLAnchorElement | undefined;
+    document.querySelectorAll<HTMLAnchorElement>('a[data-film]').forEach(link=>{
+      link.addEventListener('click', event=>{
+        if(!viewer.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        trigger = link;
+        title.textContent = link.dataset.film || '';
+        video.setAttribute('aria-label',title.textContent);
+        video.src = download.href = link.href;
+        viewer.showModal();
+        video.play().catch(()=>{ /* The native Play control stays available. */ });
+      });
+    });
+    viewer.querySelector('button')!.addEventListener('click',()=>viewer.close());
+    viewer.addEventListener('click',e=>{ if(e.target === viewer) viewer.close(); });
+    viewer.addEventListener('close',()=>{
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      trigger?.focus({preventScroll:true});
+    });
+  </script>
+</body>
+</html>

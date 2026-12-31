@@ -1,0 +1,69 @@
+---
+import Note from '../../layouts/Note.astro';
+import review from '../../data/review.json';
+const models=[["DK1","West Denmark"],["DK2","East Denmark"]] as const;
+const source="https://github.com/HuayuanSong/open-current/tree/44fb4ba/research/forecasting/fresh_wind";
+---
+<Note slug="wind-forecast">
+  <p>I kept opening Open Current, turning on the previous wind forecast and thinking the old one looked better. Sometimes it was. I wanted to know how often I was comparing the right two lines.</p>
+
+  <p>Say I’m looking at a forecast for 6 pm. One line was issued that morning. The other used the afternoon weather update. If the second line is closer, what exactly have I learned about the model?</p>
+
+  <h2>“Latest” turned out to be slippery</h2>
+
+  <p>On one check the metadata available to the job still said the latest ECMWF run had started at midnight. I could already retrieve the 6 am run elsewhere. The timestamp on a weather run tells me when the simulation started. I also need to know when I could actually get the file.</p>
+
+  <p>I started recording the first successful retrieval of a complete run. All six locations, all the variables the fitted model expects, all 48 forecast hours. If I can only get part of it, the site keeps the last forecast and flags the delay.</p>
+
+  <p>I also tried adding DMI’s regional model. In a short November replay the western forecast got slightly better with a quarter of the refitted branch coming from DMI. In the east, substituting DMI pushed the error from 100.6 to 134.6 MW. I left it out there.</p>
+
+  <p>For the first six hours I used something more immediate. Energinet publishes estimates of power production every five minutes. I compared consecutive 15-minute averages and let the correction fade out as the forecast got further from the last reading. The replay changed several things at once, so I can’t give fresher weather all the credit.</p>
+
+  <h2>Two forecasts, one clock</h2>
+
+  <p>For each reference hour I took the first on-time update and the latest forecast from the old model already available then. Both had to cover the same 48 target hours. I scored them against the same readings. If even one observation was missing, that whole pair sat out.</p>
+
+  <figure>
+    <span class="fig-name">Mean absolute error, in MW</span>
+    <div class="switch" role="group" aria-label="Region">
+      {models.map(([id,name],i)=><button data-region={id} aria-pressed={i===0?"true":"false"}>{name}</button>)}
+    </div>
+    {models.map(([id,name],i)=>{
+      const r=review.areas[id];
+      return <table hidden={i!==0} data-results={id} aria-label={name}>
+        <thead><tr><th>Hours ahead</th><th>Old</th><th>Updated</th><th>Error change</th></tr></thead>
+        <tbody>
+          {[...r.byLead.map(b=>({...b, label:b.start+'–'+b.end})),{label:'All 48',previousMAE:r.previousMAE,currentMAE:r.currentMAE}].map(b=>{
+            const diff=100*(b.currentMAE/b.previousMAE-1);
+            return <tr><td>{b.label}</td><td>{b.previousMAE.toFixed(1)}</td><td>{b.currentMAE.toFixed(1)}</td><td>{diff>0?'+':'−'}{Math.abs(diff).toFixed(1)}%</td></tr>
+          })}
+        </tbody>
+      </table>
+    })}
+    <figcaption>24 November through 10 December 2026, UTC. A minus sign means the updated forecast had less error. Both regions had 250 complete pairs from 408 planned hourly starts.</figcaption>
+  </figure>
+
+  <p>Look at hours 7–24 in the east. The new forecast missed by 114.6 MW on average, up from 107.8. If you’d checked the site around the middle of that window, you’d have had good reason to wonder about the switch.</p>
+
+  <p>The western result looks easier to call. Error fell by 10.6% overall, and it fell in every time band. But I’d set a minimum of 327 complete pairs before retiring the old line. I had 250. Multiplying by 48 gives an impressive 12,000 errors, until you notice that they cover just 403 distinct hours of weather.</p>
+
+  <p>So I kept the update as the default and left the old line available for comparison. The December review was about whether I could retire that line. It didn’t settle the question.</p>
+
+  <h2>Why there’s no shaded band</h2>
+
+  <p>I’d aimed for the new ranges to contain the actual output about eight times in ten. In a separate November replay they caught 35.2% of the outcomes in the west and 54.2% in the east. I could have drawn a very tidy band around the forecast. You’d have been outside it more often than inside it in western Denmark.</p>
+
+  <p>That’s why the public wind update has a line and an explanation where the range would have been. I kept the solar and demand forecasts on their existing setup.</p>
+  <p slot="sources">See the <a href={source}>November replay and review criteria</a>, <a href={source.replace('/tree/', '/blob/')+'/range-check.json'}>range check</a> and <a href="https://huayuansong.github.io/open-current/data/wind-model-review.json">13 December report</a>. Data from Energinet, ECMWF and DMI via Open-Meteo.</p>
+</Note>
+<script>
+  const tabs=document.querySelectorAll<HTMLButtonElement>('[data-region]');
+  tabs.forEach(b=>b.addEventListener('click',()=>{
+    tabs.forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+    document.querySelectorAll<HTMLElement>('[data-results]').forEach(t=>t.hidden=t.dataset.results!==b.dataset.region);
+  }));
+</script>
+<style>
+  tbody tr:last-child{font-weight:650}
+  @media(max-width:440px){.prose table{font-size:14px}}
+</style>

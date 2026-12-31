@@ -1,0 +1,101 @@
+{
+  "issueStart": "2026-11-24T00:00:00+00:00",
+  "issueEndExclusive": "2026-12-11T00:00:00+00:00",
+  "reviewAt": "2026-12-13T00:00:00+00:00",
+  "previousModel": "ensemble-v2-2026-10-27",
+  "currentModel": "fresh-wind-2026-11-18",
+  "plannedOrigins": 408,
+  "criteria": {
+    "minimumMAEReductionPct": 5,
+    "maximumLeadRegressionPct": 5,
+    "maximumIssuanceGapPercentagePoints": 5,
+    "minimumCompletePairs": 327
+  },
+  "status": "reviewed",
+  "reviewedAt": "2026-12-13T00:23:00.649143+00:00",
+  "runId": "49045028198",
+  "areas": {
+    "DK1": {
+      "hours": 12000,
+      "previousMAE": 449.3094118895352,
+      "currentMAE": 401.60379163890485,
+      "origins": 250,
+      "distinctHours": 403,
+      "previousOrigins": 314,
+      "currentOrigins": 312,
+      "byLead": [
+        {
+          "start": 1,
+          "end": 6,
+          "hours": 1500,
+          "previousMAE": 274.96018629904415,
+          "currentMAE": 206.2403436775427
+        },
+        {
+          "start": 7,
+          "end": 24,
+          "hours": 4500,
+          "previousMAE": 430.2930440667583,
+          "currentMAE": 388.746947748369
+        },
+        {
+          "start": 25,
+          "end": 48,
+          "hours": 6000,
+          "previousMAE": 507.1589941542407,
+          "currentMAE": 460.0872865471473
+        }
+      ],
+      "improvementPct": 10.617543053462464,
+      "issuanceGapPercentagePoints": 0.49019607843137253,
+      "checks": {
+        "enoughCompletePairs": false,
+        "overallError": true,
+        "leadErrors": true,
+        "issuance": true
+      },
+      "decision": "insufficient-evidence"
+    },
+    "DK2": {
+      "hours": 12000,
+      "previousMAE": 123.8252268204911,
+      "currentMAE": 118.26800119574803,
+      "origins": 250,
+      "distinctHours": 403,
+      "previousOrigins": 314,
+      "currentOrigins": 312,
+      "byLead": [
+        {
+          "start": 1,
+          "end": 6,
+          "hours": 1500,
+          "previousMAE": 62.86590083747285,
+          "currentMAE": 58.22676518152879
+        },
+        {
+          "start": 7,
+          "end": 24,
+          "hours": 4500,
+          "previousMAE": 107.76161718098486,
+          "currentMAE": 114.63161446408327
+        },
+        {
+          "start": 25,
+          "end": 48,
+          "hours": 6000,
+          "previousMAE": 151.11276554587533,
+          "currentMAE": 136.0056002480514
+        }
+      ],
+      "improvementPct": 4.487959172325484,
+      "issuanceGapPercentagePoints": 0.49019607843137253,
+      "checks": {
+        "enoughCompletePairs": false,
+        "overallError": false,
+        "leadErrors": false,
+        "issuance": true
+      },
+      "decision": "insufficient-evidence"
+    }
+  }
+}

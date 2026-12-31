@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import {notes} from '../../data/work';
+---
+<Base title="Field notes">
+  <section class="wrap note-index">
+    <h1>Field notes</h1>
+    {[...notes].sort((a,b)=>Number(b.project==="open-current")-Number(a.project==="open-current")).map(n=>
+      <a href={'/notes/'+n.slug+'/'}>
+        <img src={'/art/'+n.image} alt=""/>
+        <div><p class="meta">{n.area} <span>{n.minutes} min read</span></p><h2>{n.title}</h2><p>{n.summary}</p></div>
+      </a>
+    )}
+  </section>
+</Base>
+<style>
+  section{max-width:990px;margin:60px auto 100px}
+  h1{font-size:clamp(55px,6vw,89px);line-height:1.1;letter-spacing:-.064em;font-weight:550;margin-bottom:40px}
+  h2{font-size:clamp(28px,2.7vw,39px);line-height:1.12;letter-spacing:-.05em;margin:10px 0;text-wrap:pretty}
+  section a{display:grid;grid-template-columns:30% auto;align-items:center;gap:4%;border-top:1px solid var(--rule);padding:32px 0}
+  p:last-child{font-size:18px;color:var(--muted);letter-spacing:-.02em;line-height:1.48}
+  img{width:100%;aspect-ratio:1.63;object-fit:cover;border-radius:8px}
+  @media(max-width:680px){section{margin:36px auto 46px}h1{margin-bottom:20px}section a{grid-template-columns:1fr;gap:17px}p:last-child{font-size:16px}}
+</style>

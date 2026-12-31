@@ -1,0 +1,65 @@
+---
+import power from '../data/power.json';
+import Icon from './Icon.astro';
+---
+<figure class="terrain">
+  <canvas width="1420" height="836" role="img" aria-label="Hourly wind power across Denmark, 1–30 December 2026" data-power={JSON.stringify(power)}>
+    Hourly power in Denmark, 1–30 December 2026. Data from Energinet via Open Current.
+  </canvas>
+  <figcaption>
+    <div class="metrics" role="group" aria-label="Select electricity series">
+      <button data-key="wind" aria-pressed="true">Wind</button>
+      <button data-key="solar" aria-pressed="false">Solar</button>
+      <button data-key="load" aria-pressed="false">Demand</button>
+    </div>
+    <span class="period">Dec 2026 <button popovertarget="reading" class="info" aria-label="How to read this chart"><Icon name="help" size={18}/></button></span>
+    <div id="reading" popover>
+      <button popovertarget="reading" popovertargetaction="hide" aria-label="Close chart guide"><Icon name="close"/></button>
+      <strong>Thirty days of power</strong>
+      <p>Each blue line follows one hour of the day across 1–30 December 2026, from left to right. Midnight is at the back. The last hour of the day is at the front. All times are UTC.</p>
+      <p>Height shows the hourly average in megawatts, summed across Denmark’s two electricity zones. Each series has its own scale. Three hours are missing. The label marks the highest available reading and the start of that hour.</p>
+      <p>Adapted from <a href="https://www.energidataservice.dk/">Energinet</a> via <a href="https://huayuansong.github.io/open-current/">Open Current</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </div>
+    <span class="sr" aria-live="polite" id="peak"></span>
+  </figcaption>
+</figure>
+<script>
+  import {drawTerrain} from '../terrain';
+  const canvas=document.querySelector<HTMLCanvasElement>('.terrain canvas')!;
+  const power=JSON.parse(canvas.dataset.power!);
+  const buttons=document.querySelectorAll<HTMLButtonElement>('.metrics button');
+  function select(button:HTMLButtonElement){
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    const values=power[button.dataset.key!];
+    const peak=drawTerrain(canvas, values);
+    const label=button.textContent+' in Denmark, 1–30 December 2026. Peak '+peak;
+    document.querySelector('#peak')!.textContent=label;
+    canvas.setAttribute('aria-label',label);
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>select(button)));
+  select(buttons[0]);
+  const redraw=()=>select(document.querySelector<HTMLButtonElement>('.metrics button[aria-pressed="true"]')!);
+  document.fonts.ready.then(redraw);
+  new ResizeObserver(redraw).observe(canvas);
+</script>
+<style>
+  figure{margin:0;min-width:0;position:relative}
+  canvas{width:100%;height:auto;display:block}
+  figcaption,.metrics,.period,.info{display:flex;align-items:center}
+  figcaption{justify-content:space-between;margin:3px 4.5% 0 7%;font-size:15px}
+  .metrics{gap:20px}
+  button{font-weight:550;min-height:42px}
+  .metrics button{color:var(--muted);position:relative}
+  .metrics [aria-pressed=true]{color:var(--blue)}
+  .metrics [aria-pressed=true]:after{content:'';position:absolute;bottom:5px;height:2px;left:0;right:0;background:currentColor}
+  .period{color:var(--muted);font-size:14px;gap:4px}
+  .info{justify-content:center;width:30px}
+  #reading{margin:auto;border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 60px #10253c21;padding:28px 34px;font-size:17px;line-height:1.55;max-width:min(460px,90vw);background:white;color:var(--ink)}
+  #reading button{position:absolute;right:18px;top:15px;width:42px}
+  #reading strong{font-size:22px;letter-spacing:-.04em}
+  #reading p{margin:14px 0 0}
+  #reading p:last-child{font-size:14px}
+  #reading a{color:var(--blue);text-decoration:underline}
+  #reading::backdrop{background:#141a2338}
+  @media(max-width:600px){figcaption{margin:0 1%;font-size:15px}.metrics{gap:15px}.period{font-size:13px}}
+</style>

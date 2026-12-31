@@ -1,0 +1,33 @@
+---
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import {notes,projects,github} from '../data/work';
+import '../styles/notes.css';
+interface Props { slug:string }
+const note=notes.find(n=>n.slug===Astro.props.slug)!;
+const related=notes.find(n=>n.slug!==note.slug && n.project===note.project) ?? notes[(notes.indexOf(note)+1)%notes.length];
+const project=projects.find(p=>p.id===note.project)!;
+---
+<Base title={note.title} description={note.summary}>
+  <article class="story wrap">
+    <a class="text-link back" href="/notes/"><Icon name="left"/> All field notes</a>
+    <header>
+      <div class="meta">{note.area}<span>{note.minutes} min read</span></div>
+      <h1>{note.title}</h1>
+    </header>
+    <div class="prose"><slot/></div>
+    <aside class="resources">
+      <h2>Try {project.title}</h2>
+      <div class="more">
+        <a href={project.app}>Open project <Icon name="external"/></a>
+        <a href={'/media/'+project.id+'.mp4'} data-film={project.title}>Watch demo <Icon name="play" size={16}/></a>
+        <a href={github+'/'+project.repo}>Code <Icon name="github"/></a>
+      </div>
+      <div class="refs"><slot name="sources"/></div>
+    </aside>
+    <a class="next" href={'/notes/'+related.slug+'/'}>
+      <span>Read next</span>
+      <strong>{related.title} <Icon name="right" size={25}/></strong>
+    </a>
+  </article>
+</Base>

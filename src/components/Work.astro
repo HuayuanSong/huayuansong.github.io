@@ -1,0 +1,59 @@
+---
+import {projects, github} from '../data/work';
+import Icon from './Icon.astro';
+const groups = ["All", "Generative AI", "Predictive ML", "Visualization"];
+const groupFor=(area:string)=>area==='Generative AI'?1:['Forecasting','Computer vision','Recommenders'].includes(area)?2:3;
+---
+<section id="projects" aria-labelledby="projects-heading">
+  <div class="section-title">
+    <h2 id="projects-heading">Projects</h2>
+    <div role="group" aria-label="Filter projects" class="filters">
+      {groups.map((group,i)=><button data-filter={i} aria-pressed={i===0?"true":"false"}>{group}</button>)}
+    </div>
+  </div>
+  <div class="sr" aria-live="polite" id="status"></div>
+  <ul>
+    {projects.map(p=><li data-area={groupFor(p.area)}>
+      <a class="thumb" href={p.app} aria-hidden="true" tabindex="-1"><img loading="lazy" src={'/art/'+p.image} alt=""/></a>
+      <div class="name"><h3><a href={p.app}>{p.title} <Icon name="external" size={18}/></a></h3><p>{p.question}</p></div>
+      <div class="actions">
+        {p.duration && <a class="demo" data-film={p.title} href={'/media/'+p.id+'.mp4'} aria-label={'Watch '+p.title+' demo'}><Icon name="play" size={16}/>Demo <span>{p.duration}</span></a>}
+        <a href={github+'/'+p.repo} aria-label={p.title+' code on GitHub'}>Code <Icon name="github" size={18}/></a>
+      </div>
+    </li>)}
+  </ul>
+</section>
+<script>
+  const filters=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const rows=document.querySelectorAll<HTMLElement>('[data-area]');
+  filters.forEach(button=>button.addEventListener('click',()=>{
+    const chosen=button.dataset.filter;
+    filters.forEach(el=>el.setAttribute('aria-pressed',String(button===el)));
+    let count=0;
+    rows.forEach(row=>{row.hidden=chosen!=='0' && chosen!==row.dataset.area;if(!row.hidden) count++});
+    document.querySelector('#status')!.textContent=count+' projects shown';
+  }));
+</script>
+<style>
+  .filters,.actions,.actions a{display:flex;align-items:center}
+  .filters{gap:24px;flex-wrap:wrap}
+  .filters button{font-size:16px;min-height:44px;font-weight:500;color:var(--muted)}
+  .filters [aria-pressed=true]{color:var(--blue);text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+  ul{padding:0;margin:0}
+  li:not([hidden]){display:grid;grid-template-columns:106px 1fr auto;align-items:center;gap:26px;padding:20px 0;border-top:1px solid var(--rule)}
+  .thumb{width:106px;height:74px;border-radius:6px;overflow:hidden;background:#e8e4d7}
+  img{width:100%;height:100%;object-fit:cover}
+  h3{font-size:25px;line-height:1.26;letter-spacing:-.045em;font-weight:600}
+  h3 svg{color:var(--muted);vertical-align:baseline}
+  p{font-size:16px;color:var(--muted);margin:4px 0 0;letter-spacing:-.015em}
+  .actions{gap:38px;justify-content:flex-end}
+  .actions a{gap:7px;min-height:44px;font-size:16px;font-weight:550}
+  .demo span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  @media(max-width:850px){li:not([hidden]){gap:16px;grid-template-columns:86px 1fr auto}.thumb{width:86px;height:70px}.actions{gap:20px}}
+  @media(max-width:680px){
+    .filters{gap:0 16px}.filters button{font-size:14px}
+    li:not([hidden]){grid-template-columns:70px 1fr;gap:1px 14px;padding:19px 0 10px;align-items:start}
+    .thumb{width:70px;height:62px}h3{font-size:21px}p{font-size:15px}.actions{grid-column:2;justify-content:start;gap:23px}
+    .actions a{font-size:15px}
+  }
+</style>

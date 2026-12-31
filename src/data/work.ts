@@ -1,0 +1,35 @@
+export const github = "https://github.com/HuayuanSong";
+export const linkedin = "https://www.linkedin.com/in/huayuansong/";
+export const hf = "https://huggingface.co/huathedev";
+const space = "https://huggingface.co/spaces/huathedev/";
+const pages = "https://huayuansong.github.io/";
+
+export const projects = [
+  { title:"Open Current", id:"open-current", repo:"open-current", app:pages+"open-current/", area:"Forecasting", question:"When will power be cheapest in Europe?", image:"wind.svg", duration:"0:36" },
+  { title:"Denmark in Motion", id:"migration", repo:"denmark-in-motion", app:pages+"denmark-in-motion/", area:"Data visualization", question:"Which towns do people move between?", image:"map.svg", duration:"0:40" },
+  { title:"Storybell", id:"storybell", repo:"storybell", app:space+"storybell", area:"Generative AI", question:"A bedtime story you can take offline.", image:"p1.webp", duration:"0:52" },
+  { title:"3D tooth segmentation", id:"teeth", repo:"TeethSegFront", app:space+"3D-Teeth-Scan-Semantic-Segmentation-with-MeshSegNet", area:"Computer vision", question:"Where does one tooth end and the next begin?", image:"teeth.jpg", duration:"" },
+  { title:"Fjord Salmon Lab", id:"fjord", repo:"fjord-salmon-lab", app:pages+"fjord-salmon-lab/", area:"Simulation", question:"Run the same season with warmer water.", image:"fjord.jpg", duration:"0:38" },
+  { title:"Nærmad", id:"naermad", repo:"naermad", app:pages+"naermad/", area:"Generative AI", question:"What can I cook with tonight’s discounted groceries?", image:"bag.webp", duration:"0:35" },
+  { title:"FindYourSong", id:"findsong", repo:"findsong", app:space+"spotify-song-recommender-working", area:"Recommenders", question:"Find a track with a similar sound.", image:"findsong.jpg", duration:"0:14" },
+  { title:"StoryCut", id:"storycut", repo:"storycut", app:space+"storycut", area:"Generative AI", question:"Turn a short script into a narrated film.", image:"storycut.jpg", duration:"0:39" },
+  { title:"HaiKool", id:"haikool", repo:"haikool", app:space+"haikool-haiku-poem-image-generator", area:"Generative AI", question:"Can a language model count syllables?", image:"lake.webp", duration:"0:15" },
+];
+
+export const notes = [
+  { slug:"forecasting-on-a-cpu", title:"Did I need a bigger model or fresher data?", area:"Open Current", minutes:4, image:"wind.svg", project:"open-current",
+    summary:"I tried boosted trees, Chronos-2 and TinyTimeMixer on Danish power forecasts. A refitted tree changed how I read the results." },
+  { slug:"aarhus", title:"How did Aarhus gain 959 residents?", area:"Denmark in Motion", minutes:2, image:"map.svg", project:"migration",
+    summary:"Follow one route, then change the age group and watch the map of Denmark reorganize itself." },
+  { slug:"the-red-jumper", title:"Keeping the fox in the same red jumper", area:"Storybell", minutes:2, image:"p1.webp", project:"storybell",
+    summary:"One prompt, four illustrations and a small decision about which page to show the image model." },
+  { slug:"wind-forecast", title:"Why I kept the old wind forecast", area:"Open Current", minutes:3, image:"ranges.svg", project:"open-current",
+    summary:"An apparently convincing improvement in western Denmark turned out to be a harder call. Here's how I compared the two forecasts." }
+];
+export const jobs = [
+  ["2026 – now", "Subsets", "Predicting and explaining subscriber retention."],
+  ["2024 – 26", "3Shape Audio", "3D mesh processing for custom-fit hearing products."],
+  ["2023 – 24", "GN Hearing", "Hearing aid manufacturing, the subject of my master’s thesis at DTU."],
+  ["2021 – 23", "KMD", "Danish language models and invoice classification."],
+  ["2020 – 21", "DMI", "Climate data visualization for Copernicus."],
+];

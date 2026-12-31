@@ -1,0 +1,13 @@
+---
+type IconName = 'external'|'right'|'left'|'play'|'close'|'github'|'linkedin'|'down'|'help'|'up';
+interface Props { name:IconName; size?:number; }
+const {name,size=18}=Astro.props;
+const strokes = { external:'M5 19 19 5M6 5h13v13', right:'M3 12h18m-8-8 8 8-8 8', left:'M21 12H3m8 8-8-8 8-8', down:'M12 3v18m-7-7 7 7 7-7',up:'M12 21V3m-7 7 7-7 7 7',close:'M5 5l14 14M19 5 5 19' };
+---
+<svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+{ name in strokes && <path d={strokes[name as keyof typeof strokes]}/> }
+{ name==='play' && <path d="M6 4.7Q6 3.2 7.5 4l12 7q1.5 1 0 2l-12 7Q6 20.8 6 19.3Z" fill="currentColor" stroke="none"/> }
+{ name==='help' && <><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/></> }
+{ name==='github' && <path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.63 22.4c.58.1.79-.25.79-.56v-2.15c-3.21.7-3.89-1.37-3.89-1.37-.52-1.34-1.28-1.69-1.28-1.69-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.74-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.12-3.06 0 0 .97-.31 3.16 1.18a11.03 11.03 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.24 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.79 1.06.79 2.13v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/> }
+{ name==='linkedin' && <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2M4.6 9h3.2v10.5H4.6zm1.6-5.2a1.86 1.86 0 1 0 0 3.72 1.86 1.86 0 1 0 0-3.72M10 9h3.1v1.43h.04c.43-.82 1.48-1.69 3.05-1.69 3.27 0 3.87 2.16 3.87 4.95v5.81h-3.23v-5.15c0-1.23-.03-2.81-1.72-2.81-1.72 0-1.99 1.34-1.99 2.72v5.24H10Z"/> }
+</svg>
